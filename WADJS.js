@@ -953,19 +953,21 @@ function buildFoodCardsHtml(items) {
 
         return `
         <div class="food-card mb-2">
-            <img src="${imgUrl}" alt="${item.name || 'Menu'}" class="menu-img" onerror="this.onerror=null; this.src='${fallbackImg}';">
-            <div class="flex flex-col flex-1 min-w-0">
-                <div class="flex items-center gap-2">
-                    <span class="sender-name" style="font-size:0.78rem; white-space:normal; word-break:break-word; line-height:1.3;">${item.emoji || ""} ${item.name || "Unnamed Menu"}</span>
-                </div>
-                <div class="flex gap-1.5 mt-1 items-center flex-wrap">
-                    <span class="tag-badge">${catLabel}</span>
-                    ${flavorBadges.join("")}
-                    <span class="text-[10px] text-gray-400">${_t("js_stock")}: ${item.stock ?? "∞"}</span>
-                    ${qtyInCart > 0 ? `<span class="tag-badge flavor-badge-cart" style="background:rgba(0,242,254,0.15); color:#00f2fe; border:1px solid rgba(0,242,254,0.3);">🛒 ${qtyInCart} ${_t("js_in_cart")}</span>` : ''}
+            <div class="food-card-main">
+                <img src="${imgUrl}" alt="${item.name || 'Menu'}" class="menu-img" onerror="this.onerror=null; this.src='${fallbackImg}';">
+                <div class="flex flex-col flex-1 min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span class="sender-name food-card-title">${item.emoji || ""} ${item.name || "Unnamed Menu"}</span>
+                    </div>
+                    <div class="flex gap-1.5 mt-1 items-center flex-wrap">
+                        <span class="tag-badge">${catLabel}</span>
+                        ${flavorBadges.join("")}
+                        <span class="text-[10px] text-gray-400">${_t("js_stock")}: ${item.stock ?? "∞"}</span>
+                        ${qtyInCart > 0 ? `<span class="tag-badge flavor-badge-cart" style="background:rgba(0,242,254,0.15); color:#00f2fe; border:1px solid rgba(0,242,254,0.3);">🛒 ${qtyInCart} ${_t("js_in_cart")}</span>` : ''}
+                    </div>
                 </div>
             </div>
-            <div class="flex items-center gap-3 flex-shrink-0">
+            <div class="food-card-actions">
                 <div class="price-container">
                     <span class="price-label">${_t("js_price")}</span>
                     <span class="price-value">Rp ${Number(item.price).toLocaleString()}</span>

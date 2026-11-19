@@ -2027,3 +2027,106 @@ html[data-theme="light"] .sea-cyan-gradient-text {
     background-clip: text !important;
     -webkit-text-fill-color: transparent !important;
 }
+
+
+/* ══════════════════════════════════════════════════════════
+   FOOD CARD STRUCTURE & MOBILE OPTIMIZATION
+   ══════════════════════════════════════════════════════════ */
+.food-card-main {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: 1;
+    min-width: 0;
+}
+
+.food-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.food-card-title {
+    font-size: 0.82rem !important;
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+    line-height: 1.35 !important;
+    text-transform: none !important;
+    letter-spacing: 0.2px !important;
+}
+
+@media (max-width: 640px) {
+    .nav-container {
+        padding: 0.7rem 0.75rem !important;
+        gap: 6px;
+    }
+    .logo {
+        font-size: 1.15rem !important;
+    }
+    .nav-actions {
+        gap: 5px !important;
+    }
+    .nav-pill-btn {
+        padding: 6px 8px !important;
+    }
+    .pref-btn-theme,
+    .pref-btn-lang {
+        padding: 5px 8px !important;
+        font-size: 0.66rem !important;
+    }
+    .nav-logout-btn {
+        padding: 5px 9px !important;
+        font-size: 0.66rem !important;
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+    }
+
+    .chat-viewport {
+        padding: 0.85rem 0.65rem 1.5rem !important;
+    }
+    .msg-bot {
+        gap: 8px !important;
+    }
+    .bot-avatar {
+        width: 30px !important;
+        height: 30px !important;
+        font-size: 0.9rem !important;
+        flex-shrink: 0;
+    }
+    .bubble-bot {
+        max-width: calc(100% - 38px) !important;
+        width: 100%;
+        padding: 0.9rem 0.85rem !important;
+    }
+
+    .food-card {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        padding: 0.85rem !important;
+        gap: 10px !important;
+    }
+    .food-card-main {
+        gap: 11px;
+        align-items: flex-start;
+    }
+    .food-card .menu-img {
+        width: 66px !important;
+        height: 66px !important;
+        border-radius: 12px !important;
+    }
+    .food-card-actions {
+        width: 100%;
+        justify-content: space-between;
+        padding-top: 8px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    html[data-theme="light"] .food-card-actions {
+        border-top-color: rgba(2, 132, 199, 0.14);
+    }
+    .food-card .price-container {
+        text-align: left !important;
+        align-items: flex-start !important;
+    }
+}
