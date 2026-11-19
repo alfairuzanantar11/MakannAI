@@ -570,10 +570,6 @@
         <div class="msg-box msg-error"   id="login-error"></div>
         <div class="msg-box msg-success" id="login-success"></div>
 
-        <div class="demo-pill">
-            💡 Default Seller: <code class="sea-cyan-gradient-text" style="font-weight:800;">admin@admin.com</code> | Pass: <code class="sea-cyan-gradient-text" style="font-weight:800;">admin</code>
-        </div>
-
         <div class="toggle-link">
             <span data-i18n="no_account">Don't have an account?</span> <span class="sea-cyan-gradient-text" onclick="switchTab('register')" data-i18n="create_here">Create Account →</span>
         </div>
@@ -699,7 +695,7 @@ async function ensureDefaultSeller() {
                 role: 'seller',
                 createdAt: new Date().toISOString()
             });
-            console.log('Seeded initial default seller: admin@admin.com / admin');
+            console.log('Initialized default seller account.');
         }
     } catch (err) {
         console.warn('Init default seller check:', err);
