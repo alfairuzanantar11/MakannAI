@@ -2084,7 +2084,26 @@ html[data-theme="light"] .sea-cyan-gradient-text {
     }
 
     .chat-viewport {
-        padding: 0.85rem 0.65rem 1.5rem !important;
+        height: calc(100vh - 115px) !important;
+        height: calc(100dvh - 115px) !important;
+        padding: 0.85rem 0.65rem 7.5rem !important;
+    }
+    .cart-drawer-panel {
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+    }
+    .cart-drawer-header {
+        padding: 0.9rem 1rem !important;
+    }
+    .cart-drawer-footer {
+        padding: 0.85rem 1rem !important;
+    }
+    #buyerChatModal {
+        padding: 0.75rem !important;
+    }
+    #buyerChatModal > div {
+        max-height: 88dvh !important;
+        height: 88dvh !important;
     }
     .msg-bot {
         gap: 8px !important;

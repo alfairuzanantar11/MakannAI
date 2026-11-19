@@ -1883,3 +1883,30 @@ html[data-theme="light"] .modal-btn-cancel {
     color: #334155 !important;
     border-color: #cbd5e1 !important;
 }
+
+
+/* ── Seller Mobile Optimization (<= 640px) ─────────────────── */
+@media (max-width: 640px) {
+    nav#seller-nav {
+        padding: 0.75rem 0.9rem !important;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    #menuModal,
+    #trackerModal,
+    #chatModal,
+    #receiptModal,
+    #addSellerModal {
+        padding: 0.75rem !important;
+    }
+    #trackerModal > div,
+    #chatModal > div,
+    #receiptModal > div,
+    #addSellerModal > div,
+    #menuModal > div {
+        max-height: 90dvh !important;
+    }
+    #chatInboxPanelInner {
+        height: 100dvh !important;
+    }
+}

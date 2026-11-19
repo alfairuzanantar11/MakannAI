@@ -608,7 +608,7 @@ window.processCheckout = function() {
 
     checkoutDiv.innerHTML = `
         <div class="bot-avatar">🧾</div>
-        <div class="bubble-bot" style="min-width: 280px; max-width: 380px;">
+        <div class="bubble-bot" style="width: 100%; max-width: 380px; min-width: 0;">
             <span class="sender-name">Order Summary</span>
             <div class="flex items-center gap-1.5 text-[10px] text-cyan-400 mb-2.5 bg-cyan-500/10 border border-cyan-500/25 px-2.5 py-1.5 rounded-lg">
                 <span>📍</span>
@@ -1095,7 +1095,7 @@ function showMap() {
                 <span class="text-[10px] text-cyan-400 font-medium">Drag pin to set exact spot</span>
             </div>
             <div class="flex gap-2 mb-2.5">
-                <input type="text" id="${searchInputId}" placeholder="Search place or street name..." class="flex-1 bg-black/50 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-cyan-400 transition-colors" onkeypress="if(event.key === 'Enter') window.performGeocode('${searchInputId}', '${mapId}')">
+                <input type="text" id="${searchInputId}" placeholder="Search place or street name..." class="flex-1 min-w-0 bg-black/50 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-cyan-400 transition-colors" onkeypress="if(event.key === 'Enter') window.performGeocode('${searchInputId}', '${mapId}')">
                 <button id="search-btn-${mapId}" onclick="window.performGeocode('${searchInputId}', '${mapId}')" class="bg-gradient-to-r from-[#0284c7] to-[#00f2fe] text-white font-bold px-3.5 rounded-xl flex items-center justify-center text-xs hover:opacity-95 shadow-md shadow-cyan-500/25 transition-all">🔍</button>
             </div>
             <div id="${mapId}" style="height: 190px; width: 100%; border-radius: 12px; margin-bottom: 10px; border: 1px solid rgba(0,242,254,0.18);"></div>
