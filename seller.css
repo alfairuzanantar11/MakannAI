@@ -1695,3 +1695,110 @@ body,
     letter-spacing: 3px;
     margin-top: 2px;
 }
+
+
+/* ══════════════════════════════════════════════════════════
+   SELLER LIGHT THEME — Ocean-Cyan Airy Palette
+   ══════════════════════════════════════════════════════════ */
+html[data-theme="light"] body {
+    background-color: #f0f9ff !important;
+    color: #0f172a !important;
+    background-image:
+        radial-gradient(circle at 10% 20%, rgba(0, 242, 254, 0.14), transparent 35%),
+        radial-gradient(circle at 90% 80%, rgba(2, 132, 199, 0.14), transparent 35%),
+        radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.06), transparent 50%) !important;
+}
+
+html[data-theme="light"] nav#seller-nav {
+    background: rgba(255, 255, 255, 0.9) !important;
+    background-image: none !important;
+    border-bottom: 1px solid rgba(2, 132, 199, 0.2) !important;
+    box-shadow: 0 4px 20px rgba(2, 132, 199, 0.08);
+}
+
+html[data-theme="light"] #seller-nav-username {
+    color: #334155 !important;
+}
+
+html[data-theme="light"] .dashboard-title,
+html[data-theme="light"] .section-header,
+html[data-theme="light"] .customer-name,
+html[data-theme="light"] .orders-summary-num,
+html[data-theme="light"] .order-total-amount {
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] .dashboard-greeting {
+    color: #0284c7 !important;
+}
+
+html[data-theme="light"] .stat-card,
+html[data-theme="light"] .customer-group-card,
+html[data-theme="light"] .orders-summary-card,
+html[data-theme="light"] .orders-empty-state {
+    background: rgba(255, 255, 255, 0.88) !important;
+    border-color: rgba(2, 132, 199, 0.18) !important;
+    box-shadow: 0 8px 24px rgba(2, 132, 199, 0.07) !important;
+}
+
+html[data-theme="light"] .order-card {
+    background: #f8fafc !important;
+    border-color: rgba(2, 132, 199, 0.16) !important;
+}
+
+html[data-theme="light"] .table-row:hover {
+    background: rgba(2, 132, 199, 0.05) !important;
+}
+
+html[data-theme="light"] .table-thead th {
+    color: #475569 !important;
+}
+
+html[data-theme="light"] .orders-search-input,
+html[data-theme="light"] .orders-tab-btn {
+    background: rgba(255, 255, 255, 0.9) !important;
+    border-color: rgba(2, 132, 199, 0.22) !important;
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] .orders-tab-btn.active {
+    background: rgba(2, 132, 199, 0.15) !important;
+    border-color: #0284c7 !important;
+    color: #0369a1 !important;
+}
+
+html[data-theme="light"] .orders-summary-label,
+html[data-theme="light"] .customer-meta-sub,
+html[data-theme="light"] .order-address-box,
+html[data-theme="light"] .order-notes-box {
+    color: #475569 !important;
+}
+
+html[data-theme="light"] .modal-card,
+html[data-theme="light"] #chatModal > div,
+html[data-theme="light"] #chatInboxPanelInner,
+html[data-theme="light"] #inboxChatDetail {
+    background: #ffffff !important;
+    border-color: rgba(2, 132, 199, 0.22) !important;
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] .modal-input,
+html[data-theme="light"] #chatInput,
+html[data-theme="light"] #inboxChatInput,
+html[data-theme="light"] #inboxSearchInput {
+    background: #f1f5f9 !important;
+    border-color: rgba(2, 132, 199, 0.25) !important;
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] .modal-header-title,
+html[data-theme="light"] .modal-label {
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] .modal-btn-cancel {
+    background: #f1f5f9 !important;
+    color: #334155 !important;
+    border-color: #cbd5e1 !important;
+}

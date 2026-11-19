@@ -1630,3 +1630,295 @@ button:active:not(:disabled),
         scroll-behavior: auto !important;
     }
 }
+
+
+/* ══════════════════════════════════════════════════════════
+   PREFERENCE CONTROLS (THEME & LANGUAGE)
+   ══════════════════════════════════════════════════════════ */
+.pref-btn-theme,
+.pref-btn-lang {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 6px 11px;
+    border-radius: 99px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    cursor: pointer;
+    border: 1px solid rgba(0, 242, 254, 0.28);
+    background: rgba(0, 242, 254, 0.08);
+    color: #38bdf8;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.pref-btn-theme:hover,
+.pref-btn-lang:hover {
+    background: rgba(0, 242, 254, 0.2);
+    border-color: rgba(0, 242, 254, 0.6);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+/* ══════════════════════════════════════════════════════════
+   LIGHT THEME — Ocean-Cyan Airy Palette
+   ══════════════════════════════════════════════════════════ */
+html[data-theme="light"] body {
+    background-color: #f0f9ff !important;
+    color: #0f172a !important;
+    background-image:
+        radial-gradient(circle at 12% 18%, rgba(0, 242, 254, 0.14), transparent 38%),
+        radial-gradient(circle at 88% 82%, rgba(2, 132, 199, 0.14), transparent 40%),
+        radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.07), transparent 55%) !important;
+}
+
+html[data-theme="light"] ::-webkit-scrollbar-track {
+    background: rgba(224, 242, 254, 0.7);
+}
+
+html[data-theme="light"] ::-webkit-scrollbar-thumb {
+    background: rgba(2, 132, 199, 0.35);
+}
+
+html[data-theme="light"] .food-silhouette-bg {
+    opacity: 0.16 !important;
+}
+
+/* Navbar */
+html[data-theme="light"] .nav-container {
+    background: rgba(255, 255, 255, 0.88) !important;
+    border-bottom: 1px solid rgba(2, 132, 199, 0.18) !important;
+    box-shadow: 0 4px 20px rgba(2, 132, 199, 0.08);
+}
+
+html[data-theme="light"] .logo {
+    background: linear-gradient(135deg, #0369a1, #0284c7, #00c6ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+html[data-theme="light"] .tagline,
+html[data-theme="light"] .nav-user-label {
+    color: #475569 !important;
+}
+
+html[data-theme="light"] .nav-pill-btn {
+    background: rgba(2, 132, 199, 0.08) !important;
+    border-color: rgba(2, 132, 199, 0.25) !important;
+    color: #0369a1 !important;
+}
+
+html[data-theme="light"] .nav-pill-btn:hover {
+    background: rgba(2, 132, 199, 0.16) !important;
+    color: #0284c7 !important;
+}
+
+html[data-theme="light"] .nav-logout-btn {
+    background: rgba(15, 23, 42, 0.05) !important;
+    border-color: rgba(15, 23, 42, 0.14) !important;
+    color: #475569 !important;
+}
+
+html[data-theme="light"] .nav-logout-btn:hover {
+    background: rgba(15, 23, 42, 0.1) !important;
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] .pref-btn-theme,
+html[data-theme="light"] .pref-btn-lang {
+    background: rgba(2, 132, 199, 0.1);
+    border-color: rgba(2, 132, 199, 0.3);
+    color: #0369a1;
+}
+
+html[data-theme="light"] .pref-btn-theme:hover,
+html[data-theme="light"] .pref-btn-lang:hover {
+    background: rgba(2, 132, 199, 0.2);
+    color: #0f172a;
+}
+
+/* Filter Dock & Mobile Bar */
+html[data-theme="light"] .desktop-filter-dock {
+    background: rgba(255, 255, 255, 0.85) !important;
+    border-color: rgba(2, 132, 199, 0.2) !important;
+    box-shadow: 0 8px 28px rgba(2, 132, 199, 0.1) !important;
+}
+
+html[data-theme="light"] .dock-title {
+    color: #0284c7 !important;
+}
+
+html[data-theme="light"] .tag-chip-vertical,
+html[data-theme="light"] .mobile-chip {
+    background: rgba(2, 132, 199, 0.06) !important;
+    border-color: rgba(2, 132, 199, 0.18) !important;
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] .tag-chip-vertical:hover,
+html[data-theme="light"] .mobile-chip:hover {
+    background: rgba(2, 132, 199, 0.15) !important;
+    border-color: #0284c7 !important;
+    color: #0369a1 !important;
+}
+
+html[data-theme="light"] .mobile-filter-bar {
+    background: rgba(255, 255, 255, 0.85) !important;
+    border-bottom: 1px solid rgba(2, 132, 199, 0.15) !important;
+}
+
+/* Chat Bubbles & Food Cards */
+html[data-theme="light"] .bubble-bot {
+    background: rgba(255, 255, 255, 0.92) !important;
+    border: 1px solid rgba(2, 132, 199, 0.2) !important;
+    color: #0f172a !important;
+    box-shadow: 0 8px 24px rgba(2, 132, 199, 0.08) !important;
+}
+
+html[data-theme="light"] .bubble-bot .sender-name {
+    color: #0284c7 !important;
+}
+
+html[data-theme="light"] .welcome-chip {
+    background: rgba(2, 132, 199, 0.09) !important;
+    border-color: rgba(2, 132, 199, 0.3) !important;
+    color: #0369a1 !important;
+}
+
+html[data-theme="light"] .welcome-chip:hover {
+    background: #0284c7 !important;
+    color: #ffffff !important;
+}
+
+html[data-theme="light"] .food-card {
+    background: rgba(248, 250, 252, 0.95) !important;
+    border-color: rgba(2, 132, 199, 0.16) !important;
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] .food-card:hover {
+    background: #e0f2fe !important;
+    border-color: #0284c7 !important;
+}
+
+html[data-theme="light"] .price-label {
+    color: #64748b !important;
+}
+
+html[data-theme="light"] .price-value {
+    color: #0369a1 !important;
+}
+
+html[data-theme="light"] .tag-badge {
+    background: rgba(2, 132, 199, 0.1) !important;
+    color: #0369a1 !important;
+}
+
+/* Chat Input Bar */
+html[data-theme="light"] .chat-input-bar {
+    background: rgba(255, 255, 255, 0.9) !important;
+    border-top: 1px solid rgba(2, 132, 199, 0.18) !important;
+}
+
+html[data-theme="light"] .input-container {
+    background: #f8fafc !important;
+    border: 1px solid rgba(2, 132, 199, 0.25) !important;
+}
+
+html[data-theme="light"] .chat-input-field {
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] .chat-input-field::placeholder {
+    color: #64748b !important;
+}
+
+/* Cart Drawer & Buyer Chat Modal */
+html[data-theme="light"] .cart-drawer-panel,
+html[data-theme="light"] #buyerChatModal > div {
+    background: #ffffff !important;
+    border-color: rgba(2, 132, 199, 0.22) !important;
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] .cart-drawer-header,
+html[data-theme="light"] .cart-drawer-footer {
+    background: #f8fafc !important;
+    border-color: rgba(2, 132, 199, 0.15) !important;
+}
+
+html[data-theme="light"] .cart-drawer-title,
+html[data-theme="light"] .cart-empty-title,
+html[data-theme="light"] .cart-total-value {
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] .cart-drawer-subtitle,
+html[data-theme="light"] .cart-empty-desc,
+html[data-theme="light"] .cart-total-label {
+    color: #64748b !important;
+}
+
+html[data-theme="light"] .cart-item-card {
+    background: #f8fafc !important;
+    border-color: rgba(2, 132, 199, 0.16) !important;
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] .cart-continue-btn {
+    background: #f1f5f9 !important;
+    color: #334155 !important;
+    border-color: #cbd5e1 !important;
+}
+
+html[data-theme="light"] #buyerChatInput {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+    border-color: rgba(2, 132, 199, 0.25) !important;
+}
+
+/* Tailwind utility overrides inside Light Theme */
+html[data-theme="light"] .text-white {
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] .text-gray-200,
+html[data-theme="light"] .text-gray-300 {
+    color: #334155 !important;
+}
+
+html[data-theme="light"] .text-gray-400,
+html[data-theme="light"] .text-gray-500 {
+    color: #64748b !important;
+}
+
+html[data-theme="light"] .text-cyan-400,
+html[data-theme="light"] .text-cyan-300 {
+    color: #0284c7 !important;
+}
+
+html[data-theme="light"] .bg-white\/5,
+html[data-theme="light"] .bg-white\/10 {
+    background-color: rgba(2, 132, 199, 0.06) !important;
+}
+
+html[data-theme="light"] .bg-black\/40,
+html[data-theme="light"] .bg-black\/50 {
+    background-color: rgba(241, 245, 249, 0.9) !important;
+}
+
+html[data-theme="light"] .border-white\/10,
+html[data-theme="light"] .border-white\/5 {
+    border-color: rgba(2, 132, 199, 0.18) !important;
+}
+
+/* Keep white text on solid ocean-cyan gradient headers/buttons */
+html[data-theme="light"] .bubble-user,
+html[data-theme="light"] .bubble-user p,
+html[data-theme="light"] .btn-orange,
+html[data-theme="light"] .bg-gradient-to-r.text-white,
+html[data-theme="light"] .bg-gradient-to-r .text-white {
+    color: #ffffff !important;
+}

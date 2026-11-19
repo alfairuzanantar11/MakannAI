@@ -818,14 +818,18 @@ window.sendMessage = async function () {
             if (detectedFlavors.length > 0) {
                 results = results.filter(item => detectedFlavors.some(f => matchesFlavorFilter(item, f)));
             }
+            const _t = window.t || ((k) => k);
             const catMeta = {
-                food:    { label: "Food Menu",    emoji: "🍛" },
-                drink:   { label: "Drinks Menu",  emoji: "🥤" },
-                dessert: { label: "Dessert Menu", emoji: "🍰" }
+                food:    { label: _t("js_food_menu"),    emoji: "🍛" },
+                drink:   { label: _t("js_drinks_menu"),  emoji: "🥤" },
+                dessert: { label: _t("js_dessert_menu"), emoji: "🍰" }
             }[targetCat];
 
             if (results.length > 0) {
-                appendMessage(`${catMeta.emoji} Here is our <b>${catMeta.label}</b> — use the filter pills below to find <b>Cheap</b>, ${targetCat === "food" ? "<b>Spicy</b>, " : ""}or <b>Sweet</b> items:`);
+                const isId = window.MakanPrefs?.getLang() === "id";
+                appendMessage(isId
+                    ? `${catMeta.emoji} Berikut <b>${catMeta.label}</b> — gunakan filter di bawah untuk mencari yang <b>Murah</b>, ${targetCat === "food" ? "<b>Pedas</b>, " : ""}atau <b>Manis</b>:`
+                    : `${catMeta.emoji} Here is our <b>${catMeta.label}</b> — use the filter pills below to find <b>Cheap</b>, ${targetCat === "food" ? "<b>Spicy</b>, " : ""}or <b>Sweet</b> items:`);
                 displayFoodCards(results, { category: targetCat, title: `${catMeta.emoji} ${catMeta.label}` });
             } else {
                 appendMessage(`Sorry, no items found in ${catMeta.label}.`);
@@ -930,8 +934,9 @@ function appendMessage(text, isBot = true) {
 window._catalogCache = window._catalogCache || {};
 
 function buildFoodCardsHtml(items) {
+    const _t = window.t || ((k) => k);
     if (!items || items.length === 0) {
-        return `<div style="padding:1rem; text-align:center; color:rgba(255,255,255,0.45); font-size:0.78rem; background:rgba(255,255,255,0.03); border:1px dashed rgba(255,255,255,0.12); border-radius:1rem;">No items match this filter yet.</div>`;
+        return `<div style="padding:1rem; text-align:center; color:rgba(255,255,255,0.45); font-size:0.78rem; background:rgba(255,255,255,0.03); border:1px dashed rgba(255,255,255,0.12); border-radius:1rem;">${_t("js_no_match")}</div>`;
     }
     return items.map(item => {
         const isOutOfStock = item.stock <= 0;
@@ -940,11 +945,11 @@ function buildFoodCardsHtml(items) {
         const imgUrl = resolveImage(item);
         const fallbackImg = resolveFallbackImage(item);
         const cat = inferCategory(item);
-        const catLabel = cat === "drink" ? "Drinks" : cat === "dessert" ? "Dessert" : "Food";
+        const catLabel = cat === "drink" ? _t("cat_drinks") : cat === "dessert" ? _t("cat_dessert") : _t("cat_food");
         const flavorBadges = [];
-        if (matchesFlavorFilter(item, "cheap")) flavorBadges.push(`<span class="tag-badge" style="background:rgba(34,197,94,0.14); color:#4ade80; border:1px solid rgba(34,197,94,0.3);">💸 Cheap</span>`);
-        if (cat === "food" && matchesFlavorFilter(item, "spicy")) flavorBadges.push(`<span class="tag-badge" style="background:rgba(239,68,68,0.14); color:#f87171; border:1px solid rgba(239,68,68,0.3);">🔥 Spicy</span>`);
-        if (matchesFlavorFilter(item, "sweet")) flavorBadges.push(`<span class="tag-badge" style="background:rgba(245,158,11,0.14); color:#fbbf24; border:1px solid rgba(245,158,11,0.3);">🍯 Sweet</span>`);
+        if (matchesFlavorFilter(item, "cheap")) flavorBadges.push(`<span class="tag-badge" style="background:rgba(34,197,94,0.14); color:#4ade80; border:1px solid rgba(34,197,94,0.3);">${_t("js_cheap")}</span>`);
+        if (cat === "food" && matchesFlavorFilter(item, "spicy")) flavorBadges.push(`<span class="tag-badge" style="background:rgba(239,68,68,0.14); color:#f87171; border:1px solid rgba(239,68,68,0.3);">${_t("js_spicy")}</span>`);
+        if (matchesFlavorFilter(item, "sweet")) flavorBadges.push(`<span class="tag-badge" style="background:rgba(245,158,11,0.14); color:#fbbf24; border:1px solid rgba(245,158,11,0.3);">${_t("js_sweet")}</span>`);
 
         return `
         <div class="food-card mb-2">
@@ -956,21 +961,21 @@ function buildFoodCardsHtml(items) {
                 <div class="flex gap-1.5 mt-1 items-center flex-wrap">
                     <span class="tag-badge">${catLabel}</span>
                     ${flavorBadges.join("")}
-                    <span class="text-[10px] text-gray-400">Stock: ${item.stock ?? "∞"}</span>
-                    ${qtyInCart > 0 ? `<span class="tag-badge" style="background:rgba(0,242,254,0.15); color:#00f2fe; border:1px solid rgba(0,242,254,0.3);">🛒 ${qtyInCart} in cart</span>` : ''}
+                    <span class="text-[10px] text-gray-400">${_t("js_stock")}: ${item.stock ?? "∞"}</span>
+                    ${qtyInCart > 0 ? `<span class="tag-badge" style="background:rgba(0,242,254,0.15); color:#00f2fe; border:1px solid rgba(0,242,254,0.3);">🛒 ${qtyInCart} ${_t("js_in_cart")}</span>` : ''}
                 </div>
             </div>
             <div class="flex items-center gap-3 flex-shrink-0">
                 <div class="price-container">
-                    <span class="price-label">Price</span>
+                    <span class="price-label">${_t("js_price")}</span>
                     <span class="price-value">Rp ${Number(item.price).toLocaleString()}</span>
                 </div>
                 ${isOutOfStock
-                    ? '<button class="btn-pill btn-orange opacity-50 cursor-not-allowed" disabled>Sold Out</button>'
+                    ? `<button class="btn-pill btn-orange opacity-50 cursor-not-allowed" disabled>${_t("js_sold_out")}</button>`
                     : `<div class="food-card-add-group">
                         <button onclick="addToCart('${item.id}')" class="btn-pill btn-orange food-card-add-btn">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                            Add
+                            ${_t("js_add")}
                         </button>
                        </div>`
                 }
@@ -1006,15 +1011,16 @@ function displayFoodCards(items, options = {}) {
 
     window._catalogCache[catalogId] = { items, category };
 
+    const _t = window.t || ((k) => k);
     // Build sub-filters: Cheap & Sweet for all categories, Spicy specifically for Food (and All)
     const subFilters = [
-        { key: "all",   label: "All" },
-        { key: "cheap", label: "💸 Cheap" }
+        { key: "all",   label: _t("js_all") },
+        { key: "cheap", label: _t("js_cheap") }
     ];
     if (category === "food" || category === "all") {
-        subFilters.push({ key: "spicy", label: "🔥 Spicy" });
+        subFilters.push({ key: "spicy", label: _t("js_spicy") });
     }
-    subFilters.push({ key: "sweet", label: "🍯 Sweet" });
+    subFilters.push({ key: "sweet", label: _t("js_sweet") });
 
     const subFilterHtml = `
         <div id="subfilter-${catalogId}" class="flex gap-1.5 flex-wrap my-2.5">
@@ -1033,7 +1039,7 @@ function displayFoodCards(items, options = {}) {
         <div class="bot-avatar">🤖</div>
         <div class="bubble-bot" style="max-width: 90%;">
             <span class="sender-name">${title}</span>
-            <p>Choose your favorite — tap <b>+ Add</b> to put items in your cart:</p>
+            <p>${_t("js_choose_fav")}</p>
             ${subFilterHtml}
             <div id="cards-list-${catalogId}" class="results-container animate-in">
                 ${buildFoodCardsHtml(items)}

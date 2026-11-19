@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Seller Center | Makan.ai</title>
+    <script src="preferences.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="WADCSS.css">
     <link rel="stylesheet" href="seller.css">
@@ -235,9 +236,11 @@
 <nav id="seller-nav" style="position:sticky; top:0; z-index:100; display:flex; justify-content:space-between; align-items:center; padding:1rem 2rem; background:rgba(3,7,23,0.9); backdrop-filter:blur(20px); border-bottom:1px solid rgba(0,242,254,0.15);">
     <div style="display:flex; align-items:center; gap:10px;">
         <span class="seller-nav-brand sea-cyan-gradient-text" style="font-size:1.3rem; font-weight:800; letter-spacing:-0.5px;">makan.ai</span>
-        <span style="font-size:0.65rem; color:rgba(56,189,248,0.7); text-transform:uppercase; letter-spacing:2px; font-weight:600;">Seller Center</span>
+        <span data-i18n="seller_center" style="font-size:0.65rem; color:rgba(56,189,248,0.7); text-transform:uppercase; letter-spacing:2px; font-weight:600;">Seller Center</span>
     </div>
-    <div style="display:flex; align-items:center; gap:12px;">
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <button type="button" class="pref-btn-theme" data-theme-toggle onclick="MakanPrefs.toggleTheme()">☀️</button>
+        <button type="button" class="pref-btn-lang" data-lang-toggle onclick="MakanPrefs.toggleLang()">🌐 EN</button>
         <span id="seller-nav-username" style="font-size:0.75rem; color:rgba(255,255,255,0.7); font-weight:600;"></span>
         <!-- Chat Inbox FAB Button -->
         <button onclick="openChatInbox()" id="chat-inbox-btn"
@@ -248,10 +251,10 @@
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
             </svg>
-            Inbox
+            <span data-i18n="seller_inbox">Inbox</span>
             <span id="chat-unread-badge" class="hidden" style="position:absolute; top:-5px; right:-5px; background:#ef4444; color:white; font-size:9px; font-weight:800; min-width:17px; height:17px; border-radius:99px; display:flex; align-items:center; justify-content:center; padding:0 3px; border:2px solid #030717; box-shadow:0 2px 8px rgba(239,68,68,0.5);">0</span>
         </button>
-        <button onclick="handleLogout()"
+        <button onclick="handleLogout()" data-i18n="sign_out"
             style="font-size:0.7rem; font-weight:700; color:rgba(255,255,255,0.5); background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); padding:7px 14px; border-radius:99px; cursor:pointer; transition:all 0.2s;"
             onmouseover="this.style.background='rgba(255,255,255,0.1)'; this.style.color='white'"
             onmouseout="this.style.background='rgba(255,255,255,0.05)'; this.style.color='rgba(255,255,255,0.5)'">
@@ -266,8 +269,8 @@
     <div class="flex justify-between items-center mb-8">
         <div>
             <p class="dashboard-greeting" id="dashboard-greeting">Good morning! 👋</p>
-            <h1 class="dashboard-title">Seller Dashboard</h1>
-            <p style="color:rgba(255,255,255,0.3); font-size:0.78rem; margin-top:4px;">Manage your inventory and monitor sales</p>
+            <h1 class="dashboard-title" data-i18n="seller_dash_title">Seller Dashboard</h1>
+            <p data-i18n="seller_dash_sub" style="color:rgba(255,255,255,0.3); font-size:0.78rem; margin-top:4px;">Manage your inventory and monitor sales</p>
         </div>
         <div class="flex gap-3 items-center">
             <!-- OPEN/CLOSED Status pill with pulse dot -->
@@ -294,7 +297,7 @@
                     <line x1="12" y1="22.08" x2="12" y2="12"/>
                 </svg>
             </div>
-            <p style="color:rgba(255,255,255,0.4); font-size:0.65rem; text-transform:uppercase; letter-spacing:1px; font-weight:700; margin-bottom:4px;">Total Items</p>
+            <p data-i18n="stat_total" style="color:rgba(255,255,255,0.4); font-size:0.65rem; text-transform:uppercase; letter-spacing:1px; font-weight:700; margin-bottom:4px;">Total Items</p>
             <h2 style="font-size:2rem; font-weight:800; line-height:1; color:white;" id="total-items">0</h2>
         </div>
 
@@ -308,7 +311,7 @@
                     <line x1="12" y1="17" x2="12.01" y2="17"/>
                 </svg>
             </div>
-            <p style="color:rgba(255,255,255,0.4); font-size:0.65rem; text-transform:uppercase; letter-spacing:1px; font-weight:700; margin-bottom:4px;">Low Stock Alert</p>
+            <p data-i18n="stat_low" style="color:rgba(255,255,255,0.4); font-size:0.65rem; text-transform:uppercase; letter-spacing:1px; font-weight:700; margin-bottom:4px;">Low Stock Alert</p>
             <h2 style="font-size:2rem; font-weight:800; line-height:1; color:#f87171;" id="low-stock-count">0</h2>
         </div>
 
@@ -322,7 +325,7 @@
                     <line x1="9" y1="9" x2="15" y2="15"/>
                 </svg>
             </div>
-            <p style="color:rgba(255,255,255,0.4); font-size:0.65rem; text-transform:uppercase; letter-spacing:1px; font-weight:700; margin-bottom:4px;">Out of Stock</p>
+            <p data-i18n="stat_out" style="color:rgba(255,255,255,0.4); font-size:0.65rem; text-transform:uppercase; letter-spacing:1px; font-weight:700; margin-bottom:4px;">Out of Stock</p>
             <h2 style="font-size:2rem; font-weight:800; line-height:1; color:#00f2fe;" id="out-of-stock-count">0</h2>
         </div>
     </div>
@@ -333,8 +336,8 @@
             <div class="flex items-center gap-3">
                 <div class="section-header-icon">📦</div>
                 <div>
-                    <h3 class="section-header">Inventory List</h3>
-                    <p style="font-size:0.65rem; color:rgba(255,255,255,0.3); margin-top:1px;">Add, edit and track your menu stock</p>
+                    <h3 class="section-header" data-i18n="inv_title">Inventory List</h3>
+                    <p data-i18n="inv_sub" style="font-size:0.65rem; color:rgba(255,255,255,0.3); margin-top:1px;">Add, edit and track your menu stock</p>
                 </div>
             </div>
             <button onclick="toggleModal()"
@@ -342,7 +345,7 @@
                 onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 8px 24px rgba(0,242,254,0.45)'"
                 onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 16px rgba(0,242,254,0.3)'">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                Add New Menu
+                <span data-i18n="inv_add">Add New Menu</span>
             </button>
         </div>
         <div class="overflow-x-auto">
@@ -370,13 +373,13 @@
                 <div class="section-header-icon" style="background:rgba(0,242,254,0.12); border-color:rgba(0,242,254,0.3); color:#00f2fe;">🧾</div>
                 <div>
                     <div class="flex items-center gap-2.5 flex-wrap">
-                        <h2 class="section-header" style="margin:0;">Incoming Orders</h2>
+                        <h2 class="section-header" style="margin:0;" data-i18n="orders_title">Incoming Orders</h2>
                         <span class="orders-live-badge">
                             <span class="orders-live-dot"></span>
-                            Live Sync
+                            <span data-i18n="orders_live">Live Sync</span>
                         </span>
                     </div>
-                    <p style="font-size:0.75rem; color:rgba(255,255,255,0.4); margin-top:3px;">
+                    <p data-i18n="orders_sub" style="font-size:0.75rem; color:rgba(255,255,255,0.4); margin-top:3px;">
                         Orders grouped by customer with direct actions and real-time tracking
                     </p>
                 </div>
@@ -439,6 +442,7 @@
                 </svg>
                 <input type="text" id="orders-search-input" class="orders-search-input"
                     placeholder="Search customer, order #ID, food item, or address..."
+                    data-i18n-placeholder="orders_search_ph"
                     autocomplete="off"
                     oninput="handleOrdersSearch(this.value)" />
                 <button type="button" id="orders-search-clear" class="orders-search-clear" style="display:none;" onclick="clearOrdersSearch()">✕</button>
@@ -646,8 +650,8 @@
             <!-- Modal Header (dark bar) -->
             <div style="background:linear-gradient(135deg,#030717,#071228); padding:1rem 1.25rem; display:flex; justify-content:space-between; align-items:center; flex-shrink:0; border-bottom:1px solid rgba(0,242,254,0.2);">
                 <div>
-                    <h2 style="font-size:0.95rem; font-weight:800; color:#00f2fe; margin:0;">🧾 Payment Receipt</h2>
-                    <p style="font-size:0.65rem; color:rgba(255,255,255,0.4); margin-top:2px;">Receipt preview before printing</p>
+                    <h2 style="font-size:0.95rem; font-weight:800; color:#00f2fe; margin:0;" data-i18n="receipt_title">🧾 Payment Receipt</h2>
+                    <p style="font-size:0.65rem; color:rgba(255,255,255,0.4); margin-top:2px;" data-i18n="receipt_sub">Receipt preview before printing</p>
                 </div>
                 <button onclick="closeReceiptModal()" style="color:rgba(255,255,255,0.6); background:rgba(255,255,255,0.08); border:none; border-radius:8px; width:30px; height:30px; cursor:pointer; font-size:1rem; display:flex; align-items:center; justify-content:center;" onmouseover="this.style.background='rgba(255,255,255,0.15)'" onmouseout="this.style.background='rgba(255,255,255,0.08)'">✕</button>
             </div>
@@ -659,7 +663,7 @@
 
             <!-- Footer Buttons -->
             <div style="padding:0.9rem 1.25rem; background:#fff; border-top:1px solid #e5e7eb; display:flex; gap:0.75rem; flex-shrink:0;">
-                <button onclick="closeReceiptModal()"
+                <button onclick="closeReceiptModal()" data-i18n="close"
                     style="flex:1; padding:0.65rem; border-radius:10px; border:1px solid #d1d5db; background:#fff; color:#374151; font-size:0.8rem; font-weight:700; cursor:pointer; transition:all 0.2s;"
                     onmouseover="this.style.background='#f3f4f6'" onmouseout="this.style.background='#fff'">
                     Close
@@ -671,7 +675,7 @@
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>
                     </svg>
-                    Print / Save as PDF
+                    <span data-i18n="receipt_print">Print / Save as PDF</span>
                 </button>
             </div>
         </div>

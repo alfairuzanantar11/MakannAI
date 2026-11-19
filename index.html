@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Makan.ai | Digital Food Concierge</title>
-
+    <script src="preferences.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="WADCSS.css">
@@ -216,7 +216,7 @@ function setQuery(val) {
 <nav class="nav-container">
     <div class="brand">
         <h1 class="logo">makan.ai</h1>
-        <p class="tagline">Premium Digital Concierge</p>
+        <p class="tagline" data-i18n="tagline">Premium Digital Concierge</p>
     </div>
 
     <!-- Quick action links & User Controls -->
@@ -229,7 +229,7 @@ function setQuery(val) {
                 <circle cx="5.5" cy="18.5" r="2.5"></circle>
                 <circle cx="18.5" cy="18.5" r="2.5"></circle>
             </svg>
-            <span class="nav-btn-text">Track Order</span>
+            <span class="nav-btn-text" data-i18n="nav_track">Track Order</span>
         </button>
 
         <!-- History Button -->
@@ -239,7 +239,7 @@ function setQuery(val) {
                 <path d="M3 3v5h5"></path>
                 <path d="M12 7v5l4 2"></path>
             </svg>
-            <span class="nav-btn-text">History</span>
+            <span class="nav-btn-text" data-i18n="nav_history">History</span>
         </button>
 
         <!-- Live Chat Button -->
@@ -247,7 +247,7 @@ function setQuery(val) {
             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
             </svg>
-            <span class="nav-btn-text">Chat</span>
+            <span class="nav-btn-text" data-i18n="nav_chat">Chat</span>
             <span id="buyer-chat-badge" class="hidden nav-badge-unread">!</span>
         </button>
 
@@ -258,17 +258,21 @@ function setQuery(val) {
                 <line x1="3" y1="6" x2="21" y2="6"></line>
                 <path d="M16 10a4 4 0 0 1-8 0"></path>
             </svg>
-            <span class="nav-btn-text">Cart</span>
+            <span class="nav-btn-text" data-i18n="nav_cart">Cart</span>
             <span id="nav-cart-badge" class="nav-badge-unread" style="display:none; background:#00f2fe; color:#030717; border-color:#030717;">0</span>
         </button>
 
         <span class="nav-divider"></span>
 
+        <!-- Theme & Language Controls -->
+        <button type="button" class="pref-btn-theme" data-theme-toggle onclick="MakanPrefs.toggleTheme()">☀️</button>
+        <button type="button" class="pref-btn-lang" data-lang-toggle onclick="MakanPrefs.toggleLang()">🌐 EN</button>
+
         <!-- User profile -->
         <span id="nav-username" class="nav-user-label"></span>
 
         <!-- Logout -->
-        <button onclick="handleLogout()" class="nav-logout-btn" title="Sign Out">
+        <button onclick="handleLogout()" class="nav-logout-btn" title="Sign Out" data-i18n="sign_out">
             Sign Out
         </button>
     </div>
@@ -276,27 +280,27 @@ function setQuery(val) {
 
 <!-- Mobile Horizontal Filter Bar (visible on mobile screens) -->
 <div class="mobile-filter-bar">
-    <button onclick="setQuery('🍛 Food')" class="mobile-chip">🍛 Food</button>
-    <button onclick="setQuery('🥤 Drinks')" class="mobile-chip">🥤 Drinks</button>
-    <button onclick="setQuery('🍰 Dessert')" class="mobile-chip">🍰 Dessert</button>
+    <button onclick="setQuery('🍛 Food')" class="mobile-chip">🍛 <span data-i18n="cat_food">Food</span></button>
+    <button onclick="setQuery('🥤 Drinks')" class="mobile-chip">🥤 <span data-i18n="cat_drinks">Drinks</span></button>
+    <button onclick="setQuery('🍰 Dessert')" class="mobile-chip">🍰 <span data-i18n="cat_dessert">Dessert</span></button>
 </div>
 
 <!-- Desktop Left Quick Filter Dock (hidden on mobile) -->
 <aside class="desktop-filter-dock">
     <div class="dock-header">
-        <span class="dock-title">MENU</span>
+        <span class="dock-title" data-i18n="dock_menu">MENU</span>
     </div>
     <button onclick="setQuery('🍛 Food')" class="tag-chip-vertical" title="Food Menu">
         <span class="chip-emoji">🍛</span>
-        <span class="chip-text">Food</span>
+        <span class="chip-text" data-i18n="cat_food">Food</span>
     </button>
     <button onclick="setQuery('🥤 Drinks')" class="tag-chip-vertical" title="Drinks Menu">
         <span class="chip-emoji">🥤</span>
-        <span class="chip-text">Drinks</span>
+        <span class="chip-text" data-i18n="cat_drinks">Drinks</span>
     </button>
     <button onclick="setQuery('🍰 Dessert')" class="tag-chip-vertical" title="Dessert Menu">
         <span class="chip-emoji">🍰</span>
-        <span class="chip-text">Dessert</span>
+        <span class="chip-text" data-i18n="cat_dessert">Dessert</span>
     </button>
 </aside>
 
@@ -306,11 +310,11 @@ function setQuery(val) {
         <div class="bot-avatar">🤖</div>
         <div class="bubble-bot">
             <span class="sender-name">Assistant Bot</span>
-            <p>Hello! Welcome to <b>Makan.ai</b>. Choose one of our 3 menu categories — <b>Food</b>, <b>Drinks</b>, or <b>Dessert</b> — and filter by <b>Cheap</b>, <b>Spicy</b>, or <b>Sweet</b>!</p>
+            <p data-i18n-html="welcome_msg">Hello! Welcome to <b>Makan.ai</b>. Choose one of our 3 menu categories — <b>Food</b>, <b>Drinks</b>, or <b>Dessert</b> — and filter by <b>Cheap</b>, <b>Spicy</b>, or <b>Sweet</b>!</p>
             <div class="welcome-quick-actions">
-                <button onclick="setQuery('🍛 Food')" class="welcome-chip">🍛 Food</button>
-                <button onclick="setQuery('🥤 Drinks')" class="welcome-chip">🥤 Drinks</button>
-                <button onclick="setQuery('🍰 Dessert')" class="welcome-chip">🍰 Dessert</button>
+                <button onclick="setQuery('🍛 Food')" class="welcome-chip">🍛 <span data-i18n="cat_food">Food</span></button>
+                <button onclick="setQuery('🥤 Drinks')" class="welcome-chip">🥤 <span data-i18n="cat_drinks">Drinks</span></button>
+                <button onclick="setQuery('🍰 Dessert')" class="welcome-chip">🍰 <span data-i18n="cat_dessert">Dessert</span></button>
             </div>
         </div>
     </div>
@@ -338,6 +342,7 @@ function setQuery(val) {
             type="text"
             id="chat-input"
             placeholder="Type your cravings (e.g. '2 bakso' or 'ayam bakar')..."
+            data-i18n-placeholder="chat_placeholder"
             class="chat-input-field"
             onkeypress="if(event.key === 'Enter') sendMessage()"
             autocomplete="off"
@@ -359,7 +364,7 @@ function setQuery(val) {
             <div class="flex items-center gap-3">
                 <div class="cart-drawer-icon">🛒</div>
                 <div>
-                    <h2 class="cart-drawer-title">Your Cart</h2>
+                    <h2 class="cart-drawer-title" data-i18n="cart_title">Your Cart</h2>
                     <span class="cart-drawer-subtitle"><span id="cart-drawer-count">0</span> items</span>
                 </div>
             </div>
@@ -393,10 +398,10 @@ function setQuery(val) {
             <div class="cart-footer-actions">
                 <button onclick="closeCartDrawer(); setQuery('📖 Menu');" class="cart-continue-btn">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-                    Continue Shopping
+                    <span data-i18n="cart_continue">Continue Shopping</span>
                 </button>
                 <button onclick="startCheckout()" class="cart-checkout-btn">
-                    Checkout
+                    <span data-i18n="cart_checkout">Checkout</span>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                 </button>
             </div>
@@ -421,8 +426,8 @@ function setQuery(val) {
             <div style="text-align:center; color:#555; font-size:0.8rem; padding:1rem;">Loading messages...</div>
         </div>
         <div class="p-3 border-t border-cyan-500/10 bg-black/40 flex gap-2">
-            <input type="text" id="buyerChatInput" placeholder="Message the restaurant..." class="flex-1 bg-white/5 border border-cyan-500/20 rounded-xl px-4 py-2 text-sm outline-none focus:border-cyan-400 transition-colors text-white" onkeypress="if(event.key==='Enter') sendBuyerChat()">
-            <button onclick="sendBuyerChat()" class="bg-gradient-to-r from-[#0284c7] to-[#00f2fe] text-white font-extrabold px-4 py-2 rounded-xl hover:opacity-95 shadow-md shadow-cyan-500/25 transition-all text-sm">Send</button>
+            <input type="text" id="buyerChatInput" placeholder="Message the restaurant..." data-i18n-placeholder="buyer_chat_placeholder" class="flex-1 bg-white/5 border border-cyan-500/20 rounded-xl px-4 py-2 text-sm outline-none focus:border-cyan-400 transition-colors text-white" onkeypress="if(event.key==='Enter') sendBuyerChat()">
+            <button onclick="sendBuyerChat()" data-i18n="send" class="bg-gradient-to-r from-[#0284c7] to-[#00f2fe] text-white font-extrabold px-4 py-2 rounded-xl hover:opacity-95 shadow-md shadow-cyan-500/25 transition-all text-sm">Send</button>
         </div>
     </div>
 </div>
