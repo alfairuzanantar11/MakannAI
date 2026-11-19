@@ -947,9 +947,9 @@ function buildFoodCardsHtml(items) {
         const cat = inferCategory(item);
         const catLabel = cat === "drink" ? _t("cat_drinks") : cat === "dessert" ? _t("cat_dessert") : _t("cat_food");
         const flavorBadges = [];
-        if (matchesFlavorFilter(item, "cheap")) flavorBadges.push(`<span class="tag-badge" style="background:rgba(34,197,94,0.14); color:#4ade80; border:1px solid rgba(34,197,94,0.3);">${_t("js_cheap")}</span>`);
-        if (cat === "food" && matchesFlavorFilter(item, "spicy")) flavorBadges.push(`<span class="tag-badge" style="background:rgba(239,68,68,0.14); color:#f87171; border:1px solid rgba(239,68,68,0.3);">${_t("js_spicy")}</span>`);
-        if (matchesFlavorFilter(item, "sweet")) flavorBadges.push(`<span class="tag-badge" style="background:rgba(245,158,11,0.14); color:#fbbf24; border:1px solid rgba(245,158,11,0.3);">${_t("js_sweet")}</span>`);
+        if (matchesFlavorFilter(item, "cheap")) flavorBadges.push(`<span class="tag-badge flavor-badge-cheap" style="background:rgba(34,197,94,0.14); color:#4ade80; border:1px solid rgba(34,197,94,0.3);">${_t("js_cheap")}</span>`);
+        if (cat === "food" && matchesFlavorFilter(item, "spicy")) flavorBadges.push(`<span class="tag-badge flavor-badge-spicy" style="background:rgba(239,68,68,0.14); color:#f87171; border:1px solid rgba(239,68,68,0.3);">${_t("js_spicy")}</span>`);
+        if (matchesFlavorFilter(item, "sweet")) flavorBadges.push(`<span class="tag-badge flavor-badge-sweet" style="background:rgba(245,158,11,0.14); color:#fbbf24; border:1px solid rgba(245,158,11,0.3);">${_t("js_sweet")}</span>`);
 
         return `
         <div class="food-card mb-2">
@@ -962,7 +962,7 @@ function buildFoodCardsHtml(items) {
                     <span class="tag-badge">${catLabel}</span>
                     ${flavorBadges.join("")}
                     <span class="text-[10px] text-gray-400">${_t("js_stock")}: ${item.stock ?? "∞"}</span>
-                    ${qtyInCart > 0 ? `<span class="tag-badge" style="background:rgba(0,242,254,0.15); color:#00f2fe; border:1px solid rgba(0,242,254,0.3);">🛒 ${qtyInCart} ${_t("js_in_cart")}</span>` : ''}
+                    ${qtyInCart > 0 ? `<span class="tag-badge flavor-badge-cart" style="background:rgba(0,242,254,0.15); color:#00f2fe; border:1px solid rgba(0,242,254,0.3);">🛒 ${qtyInCart} ${_t("js_in_cart")}</span>` : ''}
                 </div>
             </div>
             <div class="flex items-center gap-3 flex-shrink-0">
@@ -995,10 +995,7 @@ window.filterCatalogCards = function(catalogId, filterKey) {
     const barEl = document.getElementById(`subfilter-${catalogId}`);
     if (barEl) {
         barEl.querySelectorAll("button").forEach(btn => {
-            const active = btn.dataset.filter === filterKey;
-            btn.style.background = active ? "rgba(0, 242, 254, 0.25)" : "rgba(255, 255, 255, 0.06)";
-            btn.style.borderColor = active ? "#00f2fe" : "rgba(255, 255, 255, 0.14)";
-            btn.style.color = active ? "#ffffff" : "#94a3b8";
+            btn.classList.toggle("active", btn.dataset.filter === filterKey);
         });
     }
 };
@@ -1026,7 +1023,7 @@ function displayFoodCards(items, options = {}) {
         <div id="subfilter-${catalogId}" class="flex gap-1.5 flex-wrap my-2.5">
             ${subFilters.map((f, idx) => `
                 <button type="button" data-filter="${f.key}" onclick="window.filterCatalogCards('${catalogId}', '${f.key}')"
-                    style="font-size:0.7rem; font-weight:700; padding:5px 11px; border-radius:99px; cursor:pointer; transition:all 0.2s; border:1px solid ${idx === 0 ? '#00f2fe' : 'rgba(255,255,255,0.14)'}; background:${idx === 0 ? 'rgba(0,242,254,0.25)' : 'rgba(255,255,255,0.06)'}; color:${idx === 0 ? '#ffffff' : '#94a3b8'};">
+                    class="subfilter-chip${idx === 0 ? ' active' : ''}">
                     ${f.label}
                 </button>
             `).join("")}

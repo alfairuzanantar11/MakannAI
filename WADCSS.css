@@ -1914,11 +1914,116 @@ html[data-theme="light"] .border-white\/5 {
     border-color: rgba(2, 132, 199, 0.18) !important;
 }
 
+/* Sub-filter chips inside Menu Catalog */
+.subfilter-chip {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: #94a3b8;
+}
+.subfilter-chip:hover {
+    border-color: rgba(0, 242, 254, 0.45);
+    color: #ffffff;
+}
+.subfilter-chip.active {
+    border-color: #00f2fe;
+    background: rgba(0, 242, 254, 0.22);
+    color: #ffffff;
+}
+html[data-theme="light"] .subfilter-chip {
+    border-color: rgba(2, 132, 199, 0.24);
+    background: rgba(2, 132, 199, 0.07);
+    color: #334155;
+}
+html[data-theme="light"] .subfilter-chip:hover {
+    border-color: #0284c7;
+    background: rgba(2, 132, 199, 0.14);
+    color: #0369a1;
+}
+html[data-theme="light"] .subfilter-chip.active {
+    border-color: #0284c7;
+    background: linear-gradient(135deg, #0284c7, #0ea5e9);
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25);
+}
+
 /* Keep white text on solid ocean-cyan gradient headers/buttons */
 html[data-theme="light"] .bubble-user,
 html[data-theme="light"] .bubble-user p,
 html[data-theme="light"] .btn-orange,
 html[data-theme="light"] .bg-gradient-to-r.text-white,
-html[data-theme="light"] .bg-gradient-to-r .text-white {
+html[data-theme="light"] .bg-gradient-to-r .text-white,
+html[data-theme="light"] .cart-checkout-btn {
     color: #ffffff !important;
+}
+
+/* Additional Light Theme contrast fixes for Cart, Checkout & Chat */
+html[data-theme="light"] .text-white\/90,
+html[data-theme="light"] .text-white\/80,
+html[data-theme="light"] .text-white\/70 {
+    color: #0f172a !important;
+}
+html[data-theme="light"] .text-white\/50,
+html[data-theme="light"] .text-white\/40 {
+    color: #64748b !important;
+}
+html[data-theme="light"] .cart-item-name,
+html[data-theme="light"] .cart-qty-num,
+html[data-theme="light"] .cart-footer-price {
+    color: #0f172a !important;
+}
+html[data-theme="light"] .cart-item-price {
+    color: #0284c7 !important;
+}
+html[data-theme="light"] .cart-footer-label {
+    color: #475569 !important;
+}
+html[data-theme="light"] .cart-qty-btn {
+    background: #e2e8f0 !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+}
+html[data-theme="light"] .cart-qty-btn:hover {
+    background: #cbd5e1 !important;
+}
+html[data-theme="light"] .payment-btn {
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    border: 1px solid rgba(2, 132, 199, 0.25) !important;
+}
+html[data-theme="light"] .payment-btn:hover {
+    background: #e0f2fe !important;
+    border-color: #0284c7 !important;
+    color: #0369a1 !important;
+}
+html[data-theme="light"] .flavor-badge-cheap {
+    background: rgba(22, 163, 74, 0.12) !important;
+    color: #15803d !important;
+    border-color: rgba(22, 163, 74, 0.3) !important;
+}
+html[data-theme="light"] .flavor-badge-spicy {
+    background: rgba(220, 38, 38, 0.12) !important;
+    color: #b91c1c !important;
+    border-color: rgba(220, 38, 38, 0.3) !important;
+}
+html[data-theme="light"] .flavor-badge-sweet {
+    background: rgba(217, 119, 6, 0.12) !important;
+    color: #b45309 !important;
+    border-color: rgba(217, 119, 6, 0.3) !important;
+}
+html[data-theme="light"] .flavor-badge-cart {
+    background: rgba(2, 132, 199, 0.12) !important;
+    color: #0369a1 !important;
+    border-color: rgba(2, 132, 199, 0.3) !important;
+}
+html[data-theme="light"] .sea-cyan-gradient-text {
+    background: linear-gradient(135deg, #0369a1, #0284c7) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
 }

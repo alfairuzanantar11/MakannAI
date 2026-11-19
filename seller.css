@@ -1720,30 +1720,85 @@ html[data-theme="light"] #seller-nav-username {
     color: #334155 !important;
 }
 
+html[data-theme="light"] #chat-inbox-btn {
+    color: #0369a1 !important;
+    background: rgba(2, 132, 199, 0.1) !important;
+    border-color: rgba(2, 132, 199, 0.32) !important;
+}
+
+html[data-theme="light"] nav#seller-nav button[onclick="handleLogout()"] {
+    color: #475569 !important;
+    background: rgba(15, 23, 42, 0.05) !important;
+    border-color: rgba(15, 23, 42, 0.14) !important;
+}
+
 html[data-theme="light"] .dashboard-title,
 html[data-theme="light"] .section-header,
 html[data-theme="light"] .customer-name,
 html[data-theme="light"] .orders-summary-num,
-html[data-theme="light"] .order-total-amount {
+html[data-theme="light"] .order-total-amount,
+html[data-theme="light"] #total-items {
     color: #0f172a !important;
+}
+
+html[data-theme="light"] #out-of-stock-count {
+    color: #0284c7 !important;
+}
+
+html[data-theme="light"] #low-stock-count {
+    color: #dc2626 !important;
 }
 
 html[data-theme="light"] .dashboard-greeting {
     color: #0284c7 !important;
 }
 
+/* Fix faint white inline subtitles & stat labels in seller.html */
+html[data-theme="light"] .stat-card p,
+html[data-theme="light"] .seller-container p {
+    color: #475569 !important;
+}
+
+html[data-theme="light"] .orders-summary-icon {
+    background: rgba(2, 132, 199, 0.1) !important;
+    color: #0369a1 !important;
+}
+
 html[data-theme="light"] .stat-card,
 html[data-theme="light"] .customer-group-card,
 html[data-theme="light"] .orders-summary-card,
-html[data-theme="light"] .orders-empty-state {
-    background: rgba(255, 255, 255, 0.88) !important;
+html[data-theme="light"] .orders-empty-state,
+html[data-theme="light"] #chat-inbox-list {
+    background: rgba(255, 255, 255, 0.92) !important;
     border-color: rgba(2, 132, 199, 0.18) !important;
     box-shadow: 0 8px 24px rgba(2, 132, 199, 0.07) !important;
 }
 
 html[data-theme="light"] .order-card {
     background: #f8fafc !important;
-    border-color: rgba(2, 132, 199, 0.16) !important;
+    border-color: rgba(2, 132, 199, 0.18) !important;
+}
+
+html[data-theme="light"] .order-id-badge,
+html[data-theme="light"] .order-payment-pill,
+html[data-theme="light"] .customer-orders-badge {
+    background: rgba(2, 132, 199, 0.1) !important;
+    color: #0369a1 !important;
+    border-color: rgba(2, 132, 199, 0.25) !important;
+}
+
+html[data-theme="light"] .order-item-row,
+html[data-theme="light"] .order-item-name-col {
+    color: #0f172a !important;
+    border-color: rgba(2, 132, 199, 0.1) !important;
+}
+
+html[data-theme="light"] .order-item-price {
+    color: #0284c7 !important;
+}
+
+html[data-theme="light"] .table-row {
+    border-bottom-color: rgba(2, 132, 199, 0.1) !important;
 }
 
 html[data-theme="light"] .table-row:hover {
@@ -1756,7 +1811,7 @@ html[data-theme="light"] .table-thead th {
 
 html[data-theme="light"] .orders-search-input,
 html[data-theme="light"] .orders-tab-btn {
-    background: rgba(255, 255, 255, 0.9) !important;
+    background: rgba(255, 255, 255, 0.92) !important;
     border-color: rgba(2, 132, 199, 0.22) !important;
     color: #0f172a !important;
 }
@@ -1772,6 +1827,32 @@ html[data-theme="light"] .customer-meta-sub,
 html[data-theme="light"] .order-address-box,
 html[data-theme="light"] .order-notes-box {
     color: #475569 !important;
+}
+
+html[data-theme="light"] .status-pill-open {
+    background: rgba(22, 163, 74, 0.12) !important;
+    color: #15803d !important;
+    border-color: rgba(22, 163, 74, 0.3) !important;
+}
+
+html[data-theme="light"] .orders-live-badge {
+    background: rgba(2, 132, 199, 0.1) !important;
+    color: #0369a1 !important;
+    border-color: rgba(2, 132, 199, 0.28) !important;
+}
+
+/* Seller Inbox & Chat List Light Mode */
+html[data-theme="light"] #chat-inbox-list > div,
+html[data-theme="light"] #inboxConvoList > div {
+    border-color: rgba(2, 132, 199, 0.14) !important;
+}
+html[data-theme="light"] #chat-inbox-list span,
+html[data-theme="light"] #inboxConvoList span {
+    color: #0f172a !important;
+}
+html[data-theme="light"] #inboxChatBody .bg-white\/10 {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
 }
 
 html[data-theme="light"] .modal-card,
