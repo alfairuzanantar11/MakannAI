@@ -2149,3 +2149,66 @@ html[data-theme="light"] .sea-cyan-gradient-text {
         align-items: flex-start !important;
     }
 }
+
+
+/* ══════════════════════════════════════════════════════════
+   MOBILE FIX: food cards must never shrink (price + Add button
+   were clipped inside the scrollable flex container)
+   ══════════════════════════════════════════════════════════ */
+.food-card {
+    flex-shrink: 0;
+    min-height: min-content;
+}
+
+.food-card-actions .btn-pill,
+.food-card-add-btn {
+    flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+    /* Avoid nested scroll areas on touch devices: let the chat scroll naturally */
+    .results-container {
+        max-height: none !important;
+        overflow-y: visible !important;
+        padding-right: 0 !important;
+    }
+
+    /* Prevent iOS auto-zoom on focus */
+    input, textarea, select {
+        font-size: 16px !important;
+    }
+
+    html {
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+    }
+
+    body {
+        overflow-x: hidden;
+    }
+
+    .food-card-actions {
+        min-height: 44px;
+    }
+    .food-card-add-btn {
+        padding: 10px 20px !important;
+        min-height: 40px;
+    }
+
+    /* Larger touch targets */
+    .nav-pill-btn,
+    .mobile-chip,
+    .welcome-chip,
+    .subfilter-chip {
+        min-height: 36px;
+    }
+
+    .payment-btn {
+        min-height: 46px;
+    }
+
+    /* Floating cart must not overlap input bar */
+    .cart-float {
+        bottom: 6rem !important;
+    }
+}

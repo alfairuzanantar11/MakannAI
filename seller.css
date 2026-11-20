@@ -1910,3 +1910,40 @@ html[data-theme="light"] .modal-btn-cancel {
         height: 100dvh !important;
     }
 }
+
+
+/* ── Seller mobile: touch-friendly order actions & tables ───── */
+@media (max-width: 640px) {
+    .order-actions-group {
+        width: 100%;
+        justify-content: stretch !important;
+    }
+    .order-actions-group .action-btn,
+    .order-actions-group .action-btn-track {
+        flex: 1 1 calc(50% - 0.5rem);
+        min-height: 40px;
+        justify-content: center;
+        text-align: center;
+    }
+    .action-btn-chat,
+    .action-btn-receipt {
+        width: 40px;
+        height: 40px;
+        flex: 0 0 40px;
+    }
+    .order-top-bar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .orders-filter-tabs {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+    .orders-filter-tabs::-webkit-scrollbar { display: none; }
+    .orders-tab-btn { white-space: nowrap; flex-shrink: 0; }
+    .seller-container { overflow-x: hidden; }
+    input, textarea, select { font-size: 16px !important; }
+    body { overflow-x: hidden; }
+}
