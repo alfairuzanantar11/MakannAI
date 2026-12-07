@@ -1129,10 +1129,9 @@ function showMap() {
 
     setTimeout(() => {
         const map = L.map(mapId).setView([window.tempLat, window.tempLng], 15);
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-            subdomains: 'abcd',
-            maxZoom: 20,
-            attribution: '&copy; OpenStreetMap &copy; CARTO'
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+            maxZoom: 19,
+            attribution: 'Tiles &copy; Esri'
         }).addTo(map);
         const marker = L.marker([window.tempLat, window.tempLng], { draggable: true }).addTo(map);
         window.buyerMapInstances[mapId] = { map, marker };
@@ -1431,10 +1430,9 @@ window.trackLatestOrderInChat = async function(forcedOrderId) {
 
                     if (window.buyerDeliveryMap) { try { window.buyerDeliveryMap.remove(); } catch (e) {} }
                     const map = L.map(mapContainerId, { zoomControl: false }).setView([driverLat, driverLng], 15);
-                    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-                        subdomains: 'abcd',
-                        maxZoom: 20,
-                        attribution: '&copy; OpenStreetMap &copy; CARTO'
+                    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+                        maxZoom: 19,
+                        attribution: 'Tiles &copy; Esri'
                     }).addTo(map);
                     const driverIcon = L.divIcon({ className: 'bg-transparent', html: '<div class="text-xl">🛵</div>', iconSize: [24, 24] });
                     const homeIcon   = L.divIcon({ className: 'bg-transparent', html: '<div class="text-xl">🏠</div>', iconSize: [24, 24] });
