@@ -1281,7 +1281,11 @@ window.openTrackerModal = function(orderId) {
   const order = window.activeOrders[orderId];
   if (!driverMap) {
     driverMap   = L.map("sellerMap").setView([-6.2849, 107.1706], 15);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(driverMap);
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+      subdomains: "abcd",
+      maxZoom: 20,
+      attribution: "&copy; OpenStreetMap &copy; CARTO"
+    }).addTo(driverMap);
     driverMarker = L.marker([-6.2849, 107.1706], { draggable: true }).addTo(driverMap);
 
     driverMarker.on("dragend", async () => {

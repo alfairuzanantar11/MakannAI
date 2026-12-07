@@ -1129,7 +1129,11 @@ function showMap() {
 
     setTimeout(() => {
         const map = L.map(mapId).setView([window.tempLat, window.tempLng], 15);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+            subdomains: 'abcd',
+            maxZoom: 20,
+            attribution: '&copy; OpenStreetMap &copy; CARTO'
+        }).addTo(map);
         const marker = L.marker([window.tempLat, window.tempLng], { draggable: true }).addTo(map);
         window.buyerMapInstances[mapId] = { map, marker };
         marker.on('dragend', function (e) {
@@ -1427,7 +1431,11 @@ window.trackLatestOrderInChat = async function(forcedOrderId) {
 
                     if (window.buyerDeliveryMap) { try { window.buyerDeliveryMap.remove(); } catch (e) {} }
                     const map = L.map(mapContainerId, { zoomControl: false }).setView([driverLat, driverLng], 15);
-                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+                    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+                        subdomains: 'abcd',
+                        maxZoom: 20,
+                        attribution: '&copy; OpenStreetMap &copy; CARTO'
+                    }).addTo(map);
                     const driverIcon = L.divIcon({ className: 'bg-transparent', html: '<div class="text-xl">🛵</div>', iconSize: [24, 24] });
                     const homeIcon   = L.divIcon({ className: 'bg-transparent', html: '<div class="text-xl">🏠</div>', iconSize: [24, 24] });
                     L.marker([driverLat, driverLng], { icon: driverIcon }).addTo(map);
