@@ -936,6 +936,7 @@ window.createSellerAccount = async function() {
         });
 
         showSellerMsg(`✅ Seller account "${name}" (${email}) created successfully in Firestore!`, 'success');
+        if (window.logActivity) window.logActivity('create_seller_account', { name, email, createdBy: currentUser.email || 'seller' });
         btn.innerHTML = 'Create Account';
         btn.disabled  = false;
 

@@ -112,6 +112,7 @@ const currentSeller = checkSellerAuth();
 
 // ── Sign-out ──────────────────────────────────────────────
 window.handleLogout = function() {
+  if (window.logActivity) window.logActivity("logout", { role: "seller" });
   localStorage.removeItem("makan_user");
   window.location.href = "login.html";
 };
@@ -136,11 +137,12 @@ window.saveNewMenu = async function() {
   }
 
   try {
-    await addDoc(collection(db, "products"), {
+    const docRef = await addDoc(collection(db, "products"), {
       name, price, stock, emoji, tags,
       createdAt: Date.now()
     });
 
+    if (window.logActivity) window.logActivity("add_menu", { id: docRef.id, name, price, stock, tags });
     showSellerToast("Menu item added successfully!", "success");
     window.toggleModal();
     // clear input
@@ -221,6 +223,7 @@ window.saveEditedMenu = async function() {
   if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
   try {
     await updateDoc(doc(db, "products", id), { name, price, stock, emoji, tags });
+    if (window.logActivity) window.logActivity("edit_menu", { id, name, price, stock, tags });
     window.closeEditMenuModal();
     showSellerToast(`Updated "${name}" (Stock: ${stock})`, "success");
   } catch (err) {
@@ -246,6 +249,7 @@ window.deleteProduct = async function(id) {
 
   try {
     await deleteDoc(doc(db, "products", id));
+    if (window.logActivity) window.logActivity("delete_menu", { id, name: item.name });
     showSellerToast(`Deleted "${item.name}"`, "success");
   } catch (err) {
     showSellerToast("Failed to delete product: " + err.message, "error");
@@ -455,6 +459,7 @@ window.openReceiptModal = function(orderId) {
   // Populate receipt content
   _buildReceiptHTML(order);
   modal.classList.remove("hidden");
+  if (window.logActivity) window.logActivity("view_receipt", { orderId, totalPrice: order.totalPrice || 0 });
 };
 
 window.closeReceiptModal = function() {
@@ -1101,6 +1106,7 @@ window.updateOrderStatus = async function(orderId, status) {
       status,
       statusHistory: arrayUnion({ status, time: Date.now() })
     });
+    if (window.logActivity) window.logActivity("update_order_status", { orderId, status });
     if (status === "On the Way") {
       await updateDoc(doc(db, "orders", orderId), {
         driverLat: -6.2849,
@@ -1130,6 +1136,7 @@ async function sendSellerChatTo(key, order, text) {
   const data = { buyerKey: key, lastMessageAt: now, messages: arrayUnion({ sender: "seller", text, time: now }) };
   if (info) { data.buyerName = info.name; data.buyerEmail = info.email; }
   await setDoc(doc(db, "chats", key), data, { merge: true });
+  if (window.logActivity) window.logActivity("seller_send_chat", { buyerKey: key, message: text });
 }
 
 window.openChatModal = function(orderId) {
@@ -1193,6 +1200,7 @@ window.openTrackerModal = function(orderId) {
       await updateDoc(doc(db, "orders", window.currentMapOrderId), {
         driverLat: pos.lat, driverLng: pos.lng
       });
+      if (window.logActivity) window.logActivity("update_driver_location", { orderId: window.currentMapOrderId, driverLat: pos.lat, driverLng: pos.lng });
     });
   }
 

@@ -62,6 +62,7 @@ window.confirmLocation = function(inputId) {
             address: addressDetail || "No detail provided"
         };
         appendMessage(`✅ Location saved: ${window.selectedLocation.address}`);
+        if (window.logActivity) window.logActivity("set_location", window.selectedLocation);
         processCheckout();
     } else {
         showCartToast("⚠️ Location is not ready, please move the map pin.", "warning");
@@ -100,6 +101,7 @@ window.addToCart = function(id, qty = 1) {
     saveCartToStorage();
     updateCartBadge();
     showCartToast(`✓ ${item.emoji || "🍽️"} ${item.name} added to cart`, "success");
+    if (window.logActivity) window.logActivity("add_to_cart", { itemId: item.id, itemName: item.name, qty, price: item.price });
 
     // Animate the floating cart button
     const trigger = document.getElementById("cart-trigger");
@@ -189,6 +191,7 @@ window.clearCart = async function() {
     saveCartToStorage();
     updateCartBadge();
     renderCartDrawer();
+    if (window.logActivity) window.logActivity("clear_cart", {});
 };
 
 // ===============================
@@ -753,7 +756,17 @@ window.finalizeOrder = async function(method) {
             notes: window.tempOrderNotes || ""
         };
 
-        await addDoc(collection(window.db, "orders"), orderData);
+        const orderRef = await addDoc(collection(window.db, "orders"), orderData);
+
+        if (window.logActivity) {
+            window.logActivity("checkout", {
+                orderId: orderRef.id,
+                method,
+                totalPrice: orderData.totalPrice,
+                items: (orderData.items || []).map(i => ({ id: i.id, name: i.name, qty: i.quantity, price: i.price })),
+                address: orderData.location?.address || ""
+            });
+        }
 
         // Success
         appendMessage(`✅ <b>Order Successful!</b><br>Method: ${method}<br>Your food is being prepared. 🍳`);

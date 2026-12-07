@@ -35,6 +35,7 @@ const currentBuyer = checkAuth();
 
 // ── Sign-out helper ───────────────────────────────────────
 window.handleLogout = function() {
+  if (window.logActivity) window.logActivity("logout", { role: "buyer" });
   localStorage.removeItem("makan_user");
   window.location.href = "login.html";
 };
@@ -120,6 +121,7 @@ window.sendBuyerChat = async function() {
     lastMessageAt: now,
     messages: arrayUnion({ sender: "buyer", text: val, time: now })
   }, { merge: true });
+  if (window.logActivity) window.logActivity("buyer_send_chat", { chatKey: key, message: val });
 };
 
 // -- Open Chat (navbar/FAB button) � langsung chat milik buyer --

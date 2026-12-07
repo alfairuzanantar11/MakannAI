@@ -845,11 +845,13 @@ async function handleLogin(e) {
                 };
                 const docRef = await window._firestoreFns.addDoc(collection(db, 'users'), newAdmin);
                 localStorage.setItem('makan_user', JSON.stringify({ id: docRef.id, ...newAdmin }));
+                if (window.logActivity) window.logActivity('login', { email: newAdmin.email, name: newAdmin.name, role: 'seller' });
                 showMsg('login-success', '✅ Welcome Seller! Redirecting to Seller Dashboard...');
                 setTimeout(() => redirectByRole('seller'), 900);
                 return;
             }
 
+            if (window.logActivity) window.logActivity('login_failed', { email, role, reason: 'account_not_found' });
             setLoading('login-btn', false, 'Sign In');
             if (role === 'seller') {
                 showMsg('login-error', '❌ Seller account not found. Please contact the administrator.');
@@ -864,6 +866,7 @@ async function handleLogin(e) {
         const userId  = snap.docs[0].id;
 
         if (userDoc.password !== password) {
+            if (window.logActivity) window.logActivity('login_failed', { email, role: userDoc.role || role, reason: 'wrong_password' });
             setLoading('login-btn', false, 'Sign In');
             showMsg('login-error', '❌ Incorrect password. Please try again.');
             return;
@@ -879,6 +882,7 @@ async function handleLogin(e) {
         localStorage.setItem('makan_user', JSON.stringify(sessionUser));
 
         const targetRole = userDoc.role || role;
+        if (window.logActivity) window.logActivity('login', { email: sessionUser.email, name: sessionUser.name, role: targetRole });
         showMsg('login-success', `✅ Login successful! Redirecting to ${targetRole === 'seller' ? 'Seller Dashboard' : 'Menu'}...`);
         setTimeout(() => redirectByRole(targetRole), 900);
 
@@ -960,6 +964,7 @@ async function handleRegister(e) {
         };
         localStorage.setItem('makan_user', JSON.stringify(sessionUser));
 
+        if (window.logActivity) window.logActivity('register', { name, email, role: 'buyer' });
         showMsg('register-success', '✅ Account created and saved to the database! Redirecting...');
         setTimeout(() => redirectByRole('buyer'), 1000);
 

@@ -292,6 +292,41 @@
     };
     window.t = t;
 
+    // Sends a clean JSON activity request to /api/activity?action=<name>
+    // so every user/seller action is clearly visible in OWASP ZAP History.
+    window.logActivity = function (action, details) {
+        try {
+            if (!window.location || window.location.protocol === "file:") return Promise.resolve();
+            let actor = null;
+            try {
+                const raw = localStorage.getItem("makan_user");
+                if (raw) {
+                    const u = JSON.parse(raw);
+                    actor = { email: u.email || "", name: u.name || "", role: u.role || "" };
+                }
+            } catch (_) {}
+
+            const safeDetails = Object.assign({}, details || {});
+            delete safeDetails.password;
+            delete safeDetails.confirmPassword;
+
+            return fetch("/api/activity?action=" + encodeURIComponent(action), {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                keepalive: true,
+                body: JSON.stringify({
+                    action,
+                    page: window.location.pathname,
+                    actor,
+                    details: safeDetails,
+                    timestamp: new Date().toISOString()
+                })
+            }).catch(() => {});
+        } catch (_) {
+            return Promise.resolve();
+        }
+    };
+
     document.addEventListener("DOMContentLoaded", () => {
         applyTheme(getTheme());
         applyLanguage(getLang());
