@@ -287,7 +287,7 @@ function renderCartDrawer() {
                 <div class="cart-empty-icon">🛒</div>
                 <h3 class="cart-empty-title">Your cart is empty</h3>
                 <p class="cart-empty-desc">Browse our delicious menu and add items to get started!</p>
-                <button onclick="closeCartDrawer(); setQuery('📖 Menu');" class="btn-pill btn-orange mt-4" style="padding:10px 24px;">
+                <button type="button" data-wad-action="explore-menu" class="btn-pill btn-orange mt-4 btn-explore-menu">
                     🍽️ Explore Menu
                 </button>
             </div>
@@ -306,14 +306,14 @@ function renderCartDrawer() {
 
         return `
             <div class="cart-item" data-id="${item.id}">
-                <img src="${imgSrc}" alt="${item.name}" class="cart-item-img" onerror="this.style.display='none'">
+                <img src="${imgSrc}" alt="${item.name}" class="cart-item-img" data-hide-on-error>
                 <div class="cart-item-details">
                     <div class="cart-item-top-row">
                         <div>
                             <span class="cart-item-name">${item.emoji} ${item.name}</span>
                             <span class="cart-item-unit-price">Rp ${item.price.toLocaleString()} each</span>
                         </div>
-                        <button class="cart-item-remove" onclick="removeFromCart('${item.id}')" title="Remove item">
+                        <button type="button" class="cart-item-remove" data-wad-action="remove-cart" data-id="${item.id}" title="Remove item">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                 <line x1="18" y1="6" x2="6" y2="18"></line>
                                 <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -322,9 +322,9 @@ function renderCartDrawer() {
                     </div>
                     <div class="cart-item-bottom-row">
                         <div class="cart-qty-controls">
-                            <button class="cart-qty-btn" onclick="updateCartQty('${item.id}', -1)" ${item.quantity <= 1 ? '' : ''}>−</button>
+                            <button type="button" class="cart-qty-btn" data-wad-action="cart-qty" data-id="${item.id}" data-delta="-1">−</button>
                             <span class="cart-qty-value">${item.quantity}</span>
-                            <button class="cart-qty-btn" onclick="updateCartQty('${item.id}', 1)" ${item.quantity >= maxStock ? 'disabled' : ''}>+</button>
+                            <button type="button" class="cart-qty-btn" data-wad-action="cart-qty" data-id="${item.id}" data-delta="1" ${item.quantity >= maxStock ? 'disabled' : ''}>+</button>
                         </div>
                         <span class="cart-item-subtotal">Rp ${subtotal.toLocaleString()}</span>
                     </div>
@@ -650,7 +650,7 @@ window.processCheckout = function() {
 
     checkoutDiv.innerHTML = `
         <div class="bot-avatar">🧾</div>
-        <div class="bubble-bot" style="width: 100%; max-width: 380px; min-width: 0;">
+        <div class="bubble-bot bubble-checkout">
             <span class="sender-name">Order Summary</span>
             <div class="flex items-center gap-1.5 text-[10px] text-orange-400 mb-2.5 bg-orange-500/10 border border-orange-500/25 px-2.5 py-1.5 rounded-lg">
                 <span>📍</span>
@@ -665,13 +665,13 @@ window.processCheckout = function() {
             </div>
             <p class="text-[10px] uppercase tracking-wider font-bold mb-2 text-gray-400">Select Payment Method:</p>
             <div class="flex flex-col gap-2">
-                <button onclick="handlePayment('QRIS')" class="payment-btn">
+                <button type="button" data-wad-action="pay" data-method="QRIS" class="payment-btn">
                     <span>QRIS (Automatic Scan)</span><span>🖼️</span>
                 </button>
-                <button onclick="handlePayment('E-Wallet')" class="payment-btn">
+                <button type="button" data-wad-action="pay" data-method="E-Wallet" class="payment-btn">
                     <span>OVO / GoPay / Dana</span><span>📱</span>
                 </button>
-                <button onclick="handlePayment('Cash')" class="payment-btn">
+                <button type="button" data-wad-action="pay" data-method="Cash" class="payment-btn">
                     <span>Cash on Delivery</span><span>💵</span>
                 </button>
             </div>
@@ -698,7 +698,7 @@ window.handlePayment = async function(method) {
             <div class="bg-white p-3 rounded-xl flex flex-col items-center gap-2">
                 <p class="text-black text-xs font-bold">Scan to Pay</p>
                 <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=MakanAI-Order" alt="QRIS" class="w-32 h-32">
-                <button onclick="finalizeOrder('QRIS')" class="btn-pill btn-orange w-full">I Have Paid</button>
+                <button type="button" data-wad-action="finalize-order" data-method="QRIS" class="btn-pill btn-orange w-full">I Have Paid</button>
             </div>
         `, true);
     } else {
@@ -953,7 +953,7 @@ window._catalogCache = window._catalogCache || {};
 function buildFoodCardsHtml(items) {
     const _t = window.t || ((k) => k);
     if (!items || items.length === 0) {
-        return `<div style="padding:1rem; text-align:center; color:rgba(255,255,255,0.45); font-size:0.78rem; background:rgba(255,255,255,0.03); border:1px dashed rgba(255,255,255,0.12); border-radius:1rem;">${_t("js_no_match")}</div>`;
+        return `<div class="catalog-empty-state">${_t("js_no_match")}</div>`;
     }
     return items.map(item => {
         const isOutOfStock = item.stock <= 0;
@@ -964,14 +964,14 @@ function buildFoodCardsHtml(items) {
         const cat = inferCategory(item);
         const catLabel = cat === "drink" ? _t("cat_drinks") : cat === "dessert" ? _t("cat_dessert") : _t("cat_food");
         const flavorBadges = [];
-        if (matchesFlavorFilter(item, "cheap")) flavorBadges.push(`<span class="tag-badge flavor-badge-cheap" style="background:rgba(34,197,94,0.14); color:#4ade80; border:1px solid rgba(34,197,94,0.3);">${_t("js_cheap")}</span>`);
-        if (cat === "food" && matchesFlavorFilter(item, "spicy")) flavorBadges.push(`<span class="tag-badge flavor-badge-spicy" style="background:rgba(239,68,68,0.14); color:#f87171; border:1px solid rgba(239,68,68,0.3);">${_t("js_spicy")}</span>`);
-        if (matchesFlavorFilter(item, "sweet")) flavorBadges.push(`<span class="tag-badge flavor-badge-sweet" style="background:rgba(245,158,11,0.14); color:#fbbf24; border:1px solid rgba(245,158,11,0.3);">${_t("js_sweet")}</span>`);
+        if (matchesFlavorFilter(item, "cheap")) flavorBadges.push(`<span class="tag-badge flavor-badge-cheap">${_t("js_cheap")}</span>`);
+        if (cat === "food" && matchesFlavorFilter(item, "spicy")) flavorBadges.push(`<span class="tag-badge flavor-badge-spicy">${_t("js_spicy")}</span>`);
+        if (matchesFlavorFilter(item, "sweet")) flavorBadges.push(`<span class="tag-badge flavor-badge-sweet">${_t("js_sweet")}</span>`);
 
         return `
         <div class="food-card mb-2">
             <div class="food-card-main">
-                <img src="${imgUrl}" alt="${item.name || 'Menu'}" class="menu-img" onerror="this.onerror=null; this.src='${fallbackImg}';">
+                <img src="${imgUrl}" alt="${item.name || 'Menu'}" class="menu-img" data-fallback-src="${fallbackImg}">
                 <div class="flex flex-col flex-1 min-w-0">
                     <div class="flex items-center gap-2">
                         <span class="sender-name food-card-title">${item.emoji || ""} ${item.name || "Unnamed Menu"}</span>
@@ -980,7 +980,7 @@ function buildFoodCardsHtml(items) {
                         <span class="tag-badge">${catLabel}</span>
                         ${flavorBadges.join("")}
                         <span class="text-[10px] text-gray-400">${_t("js_stock")}: ${item.stock ?? "∞"}</span>
-                        ${qtyInCart > 0 ? `<span class="tag-badge flavor-badge-cart" style="background:rgba(249,115,22,0.15); color:#f97316; border:1px solid rgba(249,115,22,0.3);">🛒 ${qtyInCart} ${_t("js_in_cart")}</span>` : ''}
+                        ${qtyInCart > 0 ? `<span class="tag-badge flavor-badge-cart">🛒 ${qtyInCart} ${_t("js_in_cart")}</span>` : ''}
                     </div>
                 </div>
             </div>
@@ -992,7 +992,7 @@ function buildFoodCardsHtml(items) {
                 ${isOutOfStock
                     ? `<button class="btn-pill btn-orange opacity-50 cursor-not-allowed" disabled>${_t("js_sold_out")}</button>`
                     : `<div class="food-card-add-group">
-                        <button onclick="addToCart('${item.id}')" class="btn-pill btn-orange food-card-add-btn">
+                        <button type="button" data-wad-action="add-to-cart" data-id="${item.id}" class="btn-pill btn-orange food-card-add-btn">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                             ${_t("js_add")}
                         </button>
@@ -1043,7 +1043,7 @@ function displayFoodCards(items, options = {}) {
     const subFilterHtml = `
         <div id="subfilter-${catalogId}" class="flex gap-1.5 flex-wrap my-2.5">
             ${subFilters.map((f, idx) => `
-                <button type="button" data-filter="${f.key}" onclick="window.filterCatalogCards('${catalogId}', '${f.key}')"
+                <button type="button" data-filter="${f.key}" data-wad-action="filter-catalog" data-catalog="${catalogId}"
                     class="subfilter-chip${idx === 0 ? ' active' : ''}">
                     ${f.label}
                 </button>
@@ -1055,7 +1055,7 @@ function displayFoodCards(items, options = {}) {
     msgDiv.className = "msg-bot animate-in";
     msgDiv.innerHTML = `
         <div class="bot-avatar">🤖</div>
-        <div class="bubble-bot" style="max-width: 90%;">
+        <div class="bubble-bot bubble-catalog">
             <span class="sender-name">${title}</span>
             <p>${_t("js_choose_fav")}</p>
             ${subFilterHtml}
@@ -1114,14 +1114,14 @@ function showMap() {
                 <span class="text-[10px] text-orange-400 font-medium">Drag pin to set exact spot</span>
             </div>
             <div class="flex gap-2 mb-2.5">
-                <input type="text" id="${searchInputId}" placeholder="Search place or street name..." class="flex-1 min-w-0 bg-black/50 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-orange-400 transition-colors" onkeypress="if(event.key === 'Enter') window.performGeocode('${searchInputId}', '${mapId}')">
-                <button id="search-btn-${mapId}" onclick="window.performGeocode('${searchInputId}', '${mapId}')" class="bg-gradient-to-r from-[#ea580c] to-[#f97316] text-white font-bold px-3.5 rounded-xl flex items-center justify-center text-xs hover:opacity-95 shadow-md shadow-orange-500/25 transition-all">🔍</button>
+                <input type="text" id="${searchInputId}" data-wad-enter="geocode" data-input-id="${searchInputId}" data-map-id="${mapId}" placeholder="Search place or street name..." class="flex-1 min-w-0 bg-black/50 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-orange-400 transition-colors">
+                <button type="button" id="search-btn-${mapId}" data-wad-action="geocode" data-input-id="${searchInputId}" data-map-id="${mapId}" class="bg-gradient-to-r from-[#ea580c] to-[#f97316] text-white font-bold px-3.5 rounded-xl flex items-center justify-center text-xs hover:opacity-95 shadow-md shadow-orange-500/25 transition-all">🔍</button>
             </div>
-            <div id="${mapId}" style="height: 190px; width: 100%; border-radius: 12px; margin-bottom: 10px; border: 1px solid rgba(249,115,22,0.18);"></div>
+            <div id="${mapId}" class="buyer-map-canvas"></div>
             <input type="text" id="${addressInputId}"
                 placeholder="House Details (e.g., Black Gate)"
                 class="w-full bg-black/50 border border-white/10 rounded-xl px-3 py-2 text-xs text-white mb-2.5 outline-none focus:border-orange-400 transition-colors">
-            <button onclick="window.confirmLocation('${addressInputId}')" class="btn-pill btn-orange w-full py-2.5 font-extrabold text-xs">
+            <button type="button" data-wad-action="confirm-location" data-address-id="${addressInputId}" class="btn-pill btn-orange w-full py-2.5 font-extrabold text-xs">
                 Confirm Location
             </button>
         </div>
@@ -1206,7 +1206,7 @@ async function showHistory() {
                             <span class="text-[9px] text-gray-400 uppercase tracking-wider block">Total</span>
                             <span class="text-sm font-extrabold text-orange-400">Rp ${(data.totalPrice || 0).toLocaleString()}</span>
                         </div>
-                        <button onclick="window.openBuyerChat('${orderId}')" class="text-xs bg-orange-500/10 hover:bg-orange-500/20 text-orange-400 border border-orange-500/25 px-3 py-1.5 rounded-xl font-bold transition-all flex items-center gap-1.5">
+                        <button type="button" data-wad-action="open-buyer-chat" data-order-id="${orderId}" class="text-xs bg-orange-500/10 hover:bg-orange-500/20 text-orange-400 border border-orange-500/25 px-3 py-1.5 rounded-xl font-bold transition-all flex items-center gap-1.5">
                             💬 Chat
                         </button>
                     </div>
@@ -1266,7 +1266,7 @@ window.trackLatestOrderInChat = async function(forcedOrderId) {
                 ${mine.slice(0, 6).map(o => {
                     const ns = normStatus(o.status);
                     const active = o.id === orderId;
-                    return `<button onclick="window.trackLatestOrderInChat('${o.id}')"
+                    return `<button type="button" data-wad-action="track-order" data-order-id="${o.id}"
                         class="text-[10px] font-bold px-2.5 py-1 rounded-full border transition-all ${active ? 'bg-orange-500/25 border-orange-400 text-orange-300' : 'bg-white/5 border-white/10 text-gray-400 hover:border-orange-500/40'}">
                         #${o.id.slice(-5).toUpperCase()} · ${ns}</button>`;
                 }).join("")}
@@ -1381,7 +1381,7 @@ window.trackLatestOrderInChat = async function(forcedOrderId) {
                     </div>
                     <div class="text-sm font-bold text-white mb-2">${headline}</div>
                     <div class="relative h-1.5 bg-white/10 rounded-full mb-5 overflow-hidden">
-                        <div class="absolute top-0 left-0 h-full ${rejected ? 'bg-red-500' : 'bg-gradient-to-r from-[#ea580c] to-[#f97316]'} rounded-full transition-all duration-1000" style="width:${progress}%"></div>
+                        <div class="absolute top-0 left-0 h-full ${rejected ? 'bg-red-500' : 'bg-gradient-to-r from-[#ea580c] to-[#f97316]'} rounded-full transition-all duration-1000 tracker-progress-${Math.round(progress)}"></div>
                     </div>
 
                     ${timelineHtml}
@@ -1415,7 +1415,7 @@ window.trackLatestOrderInChat = async function(forcedOrderId) {
                         </div>
                     </div>
 
-                    <button onclick="window.openBuyerChat()" class="w-full mt-3 bg-orange-500/10 border border-orange-500/25 text-orange-400 font-bold py-2 rounded-xl text-xs hover:bg-orange-500/20 transition-all">
+                    <button type="button" data-wad-action="open-buyer-chat" class="w-full mt-3 bg-orange-500/10 border border-orange-500/25 text-orange-400 font-bold py-2 rounded-xl text-xs hover:bg-orange-500/20 transition-all">
                         💬 Chat with Merchant
                     </button>
                 </div>
@@ -1498,3 +1498,57 @@ function showSellerLink() {
         </div>
     `);
 }
+
+// Delegated listeners for dynamic buyer UI (strict CSP, no inline handlers)
+document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-wad-action]");
+    if (!btn) return;
+    const action = btn.getAttribute("data-wad-action");
+    if (action === "explore-menu") {
+        window.closeCartDrawer?.();
+        window.setQuery?.("📖 Menu");
+    } else if (action === "remove-cart") {
+        window.removeFromCart?.(btn.getAttribute("data-id"));
+    } else if (action === "cart-qty") {
+        window.updateCartQty?.(btn.getAttribute("data-id"), Number(btn.getAttribute("data-delta")));
+    } else if (action === "pay") {
+        window.handlePayment?.(btn.getAttribute("data-method"));
+    } else if (action === "finalize-order") {
+        window.finalizeOrder?.(btn.getAttribute("data-method"));
+    } else if (action === "add-to-cart") {
+        window.addToCart?.(btn.getAttribute("data-id"));
+    } else if (action === "filter-catalog") {
+        window.filterCatalogCards?.(btn.getAttribute("data-catalog"), btn.getAttribute("data-filter"));
+    } else if (action === "geocode") {
+        window.performGeocode?.(btn.getAttribute("data-input-id"), btn.getAttribute("data-map-id"));
+    } else if (action === "confirm-location") {
+        window.confirmLocation?.(btn.getAttribute("data-address-id"));
+    } else if (action === "open-buyer-chat") {
+        const oid = btn.getAttribute("data-order-id");
+        if (oid) window.openBuyerChat?.(oid);
+        else window.openBuyerChat?.();
+    } else if (action === "track-order") {
+        window.trackLatestOrderInChat?.(btn.getAttribute("data-order-id"));
+    }
+});
+
+document.addEventListener("keypress", (e) => {
+    if (e.key !== "Enter") return;
+    const inp = e.target.closest("[data-wad-enter]");
+    if (!inp) return;
+    if (inp.getAttribute("data-wad-enter") === "geocode") {
+        window.performGeocode?.(inp.getAttribute("data-input-id"), inp.getAttribute("data-map-id"));
+    }
+});
+
+document.addEventListener("error", (e) => {
+    const img = e.target;
+    if (!img || img.tagName !== "IMG") return;
+    if (img.hasAttribute("data-hide-on-error")) {
+        img.style.display = "none";
+    } else if (img.hasAttribute("data-fallback-src")) {
+        const fb = img.getAttribute("data-fallback-src");
+        img.removeAttribute("data-fallback-src");
+        if (fb) img.src = fb;
+    }
+}, true);

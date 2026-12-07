@@ -80,7 +80,7 @@ function renderBuyerChatMessages(msgs) {
   const box = document.getElementById("buyerChatBody");
   if (!box) return;
   if (!msgs.length) {
-    box.innerHTML = `<div style="text-align:center; color:#555; font-size:0.8rem; padding:1rem;">No messages yet. Start a conversation with the restaurant!</div>`;
+    box.innerHTML = `<div class="chat-empty-msg">No messages yet. Start a conversation with the restaurant!</div>`;
     return;
   }
   box.innerHTML = msgs.map(m => {

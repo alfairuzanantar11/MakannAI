@@ -5,23 +5,10 @@ function showSellerToast(message, type = "info") {
   const existing = document.getElementById("seller-toast");
   if (existing) existing.remove();
 
-  const colors = {
-    success: { bg: "rgba(16, 185, 129, 0.92)", border: "#34d399", text: "#ffffff" },
-    error:   { bg: "rgba(239, 68, 68, 0.94)",  border: "#f87171", text: "#ffffff" },
-    warning: { bg: "rgba(245, 158, 11, 0.94)", border: "#fbbf24", text: "#0b0a0c" },
-    info:    { bg: "rgba(234, 88, 12, 0.94)",  border: "#f97316", text: "#ffffff" }
-  };
-  const c = colors[type] || colors.info;
-
+  const validType = ["success", "error", "warning", "info"].includes(type) ? type : "info";
   const toast = document.createElement("div");
   toast.id = "seller-toast";
-  toast.style.cssText = `
-    position: fixed; bottom: 24px; right: 24px; z-index: 9999;
-    background: ${c.bg}; color: ${c.text}; border: 1px solid ${c.border};
-    padding: 0.75rem 1.1rem; border-radius: 12px; font-size: 0.82rem; font-weight: 700;
-    box-shadow: 0 12px 32px rgba(0,0,0,0.45); max-width: 360px;
-    backdrop-filter: blur(10px); transition: opacity 0.25s ease, transform 0.25s ease;
-  `;
+  toast.className = `seller-toast seller-toast--${validType}`;
   toast.textContent = message;
   document.body.appendChild(toast);
 
@@ -326,12 +313,12 @@ function renderInventory() {
         </td>
         <td class="p-3 text-right">
           <div class="flex items-center justify-end gap-1.5 flex-wrap">
-            <button onclick="editStock('${item.id}')"
+            <button type="button" data-seller-js-action="edit-stock" data-id="${item.id}"
               class="btn-edit"
               title="Edit stock ${item.name}">
               Edit
             </button>
-            <button onclick="deleteProduct('${item.id}')"
+            <button type="button" data-seller-js-action="delete-product" data-id="${item.id}"
               class="btn-delete-product"
               title="Delete ${item.name}">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -431,7 +418,7 @@ function formatOrderDate(timestamp) {
 function renderStatusBadge(status) {
   const norm = normalizeOrderStatus(status);
   if (norm === "pending") {
-    return `<span class="status-badge status-processing"><span class="orders-live-dot" style="margin-right:5px;background:#a5b4fc;"></span>Processing</span>`;
+    return `<span class="status-badge status-processing"><span class="orders-live-dot sjs-live-dot-pending"></span>Processing</span>`;
   } else if (norm === "preparing") {
     return `<span class="status-badge status-preparing">👨‍🍳 Preparing</span>`;
   } else if (norm === "ontheway") {
@@ -452,45 +439,45 @@ function renderActionButtons(order) {
 
   // Always offer Chat Buyer button
   html += `
-    <button type="button" onclick="openChatModal('${orderId}')"
+    <button type="button" data-seller-js-action="open-chat" data-order-id="${orderId}"
       class="action-btn-chat" title="Chat Buyer">
       💬
     </button>`;
 
   // Always offer Print Receipt button
   html += `
-    <button type="button" onclick="openReceiptModal('${orderId}')"
+    <button type="button" data-seller-js-action="open-receipt" data-order-id="${orderId}"
       class="action-btn-receipt" title="View & Print Receipt">
       🧾
     </button>`;
 
   if (norm === "pending") {
     html += `
-      <button type="button" onclick="rejectOrder('${orderId}')"
+      <button type="button" data-seller-js-action="reject-order" data-order-id="${orderId}"
         class="action-btn action-btn-reject" title="Reject this order">
         ✕ Reject
       </button>
-      <button type="button" onclick="updateOrderStatus('${orderId}','Preparing')"
+      <button type="button" data-seller-js-action="update-status" data-order-id="${orderId}" data-status="Preparing"
         class="action-btn action-btn-accept" title="Accept and start preparing">
         ✓ Accept & Prepare
       </button>`;
   } else if (norm === "preparing") {
     html += `
-      <button type="button" onclick="rejectOrder('${orderId}')"
+      <button type="button" data-seller-js-action="reject-order" data-order-id="${orderId}"
         class="action-btn action-btn-reject" title="Cancel/Reject this order">
         ✕ Cancel
       </button>
-      <button type="button" onclick="updateOrderStatus('${orderId}','On the Way')"
+      <button type="button" data-seller-js-action="update-status" data-order-id="${orderId}" data-status="On the Way"
         class="action-btn action-btn-ship" title="Mark order as ready and dispatch driver">
         🛵 Ready & Ship It
       </button>`;
   } else if (norm === "ontheway") {
     html += `
-      <button type="button" onclick="openTrackerModal('${orderId}')"
+      <button type="button" data-seller-js-action="open-tracker" data-order-id="${orderId}"
         class="action-btn-track" title="Track driver live coordinates">
         📍 Track GPS
       </button>
-      <button type="button" onclick="updateOrderStatus('${orderId}','Delivered')"
+      <button type="button" data-seller-js-action="update-status" data-order-id="${orderId}" data-status="Delivered"
         class="action-btn action-btn-finish" title="Mark order as completed/delivered">
         ✓ Mark Completed
       </button>`;
@@ -577,7 +564,7 @@ function _buildReceiptHTML(order) {
             <td class="receipt-td-subtotal">Rp ${subtotalItem.toLocaleString("en-US")}</td>
           </tr>`;
       }).join("")
-    : `<tr><td colspan="4" style="text-align:center; color:#999; padding:8px 0; font-style:italic;">No items</td></tr>`;
+    : `<tr><td colspan="4" class="receipt-no-items">No items</td></tr>`;
 
   const receiptHTML = `
     <div class="receipt-wrapper" id="receipt-printable">
@@ -720,72 +707,7 @@ window.printReceipt = function() {
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       <title>Payment Receipt - makan.ai</title>
-      <style>
-        * { margin:0; padding:0; box-sizing:border-box; }
-        body {
-          font-family: 'Courier New', Courier, monospace;
-          background: #fff;
-          color: #111;
-          font-size: 13px;
-          padding: 0;
-        }
-        .receipt-wrapper {
-          width: 320px;
-          margin: 0 auto;
-          padding: 18px 16px;
-          background: #fff;
-        }
-        .receipt-store-header { text-align: center; margin-bottom: 10px; }
-        .receipt-logo-text { font-size: 20px; font-weight: 900; letter-spacing: -0.5px; margin-bottom: 2px; }
-        .receipt-store-tagline { font-size: 10px; color: #555; margin-bottom: 2px; }
-        .receipt-store-contact { font-size: 9px; color: #888; }
-        .receipt-title-block { text-align: center; margin: 8px 0; }
-        .receipt-title-label { font-size: 11px; font-weight: 900; letter-spacing: 2px; display: block; }
-        .receipt-order-id { font-size: 18px; font-weight: 900; letter-spacing: 1px; margin-top: 2px; }
-        .receipt-divider-dashed { border: none; border-top: 1px dashed #bbb; margin: 8px 0; }
-        .receipt-info-table { width: 100%; border-collapse: collapse; font-size: 11px; margin: 4px 0; }
-        .receipt-info-label { color: #555; padding: 2px 0; vertical-align: top; white-space: nowrap; width: 95px; }
-        .receipt-info-colon { padding: 2px 4px; vertical-align: top; }
-        .receipt-info-value { color: #111; padding: 2px 0; vertical-align: top; word-break: break-word; }
-        .receipt-notes-val { font-style: italic; color: #555; }
-        .receipt-items-title { font-weight: 900; font-size: 10px; letter-spacing: 1.5px; text-align: center; margin: 6px 0 4px; }
-        .receipt-items-table { width: 100%; border-collapse: collapse; font-size: 11px; }
-        .receipt-items-thead th { border-bottom: 1px solid #ccc; padding: 3px 0; font-weight: 900; font-size: 10px; text-align: left; }
-        .receipt-th-name { width: 44%; }
-        .receipt-th-qty { width: 10%; text-align: center; }
-        .receipt-th-price { width: 22%; text-align: right; }
-        .receipt-th-subtotal { width: 24%; text-align: right; }
-        .receipt-item-row td { padding: 3px 0; vertical-align: top; }
-        .receipt-td-qty { text-align: center; }
-        .receipt-td-price { text-align: right; white-space: nowrap; }
-        .receipt-td-subtotal { text-align: right; white-space: nowrap; font-weight: 700; }
-        .receipt-totals-table { width: 100%; border-collapse: collapse; font-size: 11px; margin: 4px 0; }
-        .receipt-totals-table tr td { padding: 2px 0; }
-        .receipt-total-label { color: #555; }
-        .receipt-total-value { text-align: right; }
-        .receipt-grand-total-row {
-          display: flex; justify-content: space-between; align-items: center;
-          border-top: 2px solid #111; border-bottom: 2px solid #111;
-          margin: 6px 0; padding: 5px 0; font-weight: 900; font-size: 15px;
-        }
-        .receipt-payment-row {
-          display: flex; justify-content: space-between; font-size: 11px; color: #555; margin-top: 4px;
-        }
-        .receipt-footer { text-align: center; margin-top: 10px; }
-        .receipt-footer-emoji { font-size: 18px; }
-        .receipt-footer-thanks { font-weight: 900; font-size: 12px; margin-top: 4px; }
-        .receipt-footer-sub { font-size: 10px; color: #777; margin-top: 2px; }
-        .receipt-footer-brand { font-size: 11px; font-weight: 700; margin-top: 4px; letter-spacing: 1px; }
-        .receipt-barcode-visual {
-          font-family: 'Courier New', monospace; font-size: 9px; letter-spacing: 2px;
-          margin-top: 10px; color: #333; word-spacing: -2px;
-        }
-        .receipt-barcode-num { font-size: 9px; color: #888; letter-spacing: 3px; margin-top: 2px; }
-        @media print {
-          body { background: #fff !important; }
-          .receipt-wrapper { width: 100%; }
-        }
-      </style>
+      <link rel="stylesheet" href="receipt-print.css">
     </head>
     <body>
       ${printContent.outerHTML}
@@ -807,7 +729,7 @@ window.printReceipt = function() {
   if (oldFrame) oldFrame.remove();
   const iframe = document.createElement("iframe");
   iframe.id = "receipt-print-iframe";
-  iframe.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
+  iframe.className = "receipt-print-iframe";
   document.body.appendChild(iframe);
   iframe.contentDocument.open();
   iframe.contentDocument.write(receiptDocHtml);
@@ -997,7 +919,7 @@ function renderCustomerOrders() {
         </div>
         <div class="text-white/40 text-xs mt-1">
           ${isSearching || isFiltered
-            ? `<button onclick="setOrdersFilter('all'); clearOrdersSearch();" class="text-orange-400 hover:underline mt-2 inline-block">Reset search & filters</button>`
+            ? `<button type="button" data-seller-js-action="reset-orders-filter" class="text-orange-400 hover:underline mt-2 inline-block">Reset search & filters</button>`
             : "When buyers place food orders, they will appear here grouped by customer in real-time."}
         </div>
       </div>`;
@@ -1030,7 +952,7 @@ function renderCustomerOrders() {
     return `
       <div class="customer-group-card ${group.hasPending ? 'has-pending' : ''}">
         <!-- Customer Card Header -->
-        <div class="customer-card-header" onclick="toggleCustomerGroup('${group.key}')">
+        <div class="customer-card-header" data-seller-js-action="toggle-customer-group" data-group-key="${group.key}">
           <div class="customer-info-left">
             <div class="customer-avatar">${group.initials}</div>
             <div class="customer-details">
@@ -1101,7 +1023,7 @@ function renderCustomerOrders() {
                   <div class="order-details-grid">
                     <div>
                       <div class="order-address-box">
-                        <span style="color:#f97316; flex-shrink:0;">📍</span>
+                        <span class="sjs-pin-icon">📍</span>
                         <span>${address}</span>
                       </div>
                       ${notes ? `
@@ -1438,7 +1360,7 @@ function renderChatInboxSection(chats) {
   const withChat = sortedChats(chats);
 
   if (withChat.length === 0) {
-    listEl.innerHTML = `<div style="padding:2rem; text-align:center; color:#555; font-size:0.85rem;">No buyer messages yet. When a buyer sends a message, it will appear here.</div>`;
+    listEl.innerHTML = `<div class="sjs-inbox-empty-section">No buyer messages yet. When a buyer sends a message, it will appear here.</div>`;
     return;
   }
 
@@ -1453,19 +1375,19 @@ function renderChatInboxSection(chats) {
     const orders = buyerOrderCount(chat);
 
     return `
-      <div onclick="openInboxDetail('${chatEsc(chat.id)}')" style="display:flex; align-items:center; gap:12px; padding:0.9rem 1rem; border-bottom:1px solid rgba(255,255,255,0.05); cursor:pointer; transition:background 0.2s; ${isUnread ? 'background:rgba(249,115,22,0.06);' : ''}" onmouseover="this.style.background='rgba(255,255,255,0.03)'" onmouseout="this.style.background='${isUnread ? 'rgba(249,115,22,0.06)' : 'transparent'}'">
-        <div style="width:40px; height:40px; border-radius:50%; background:${isUnread ? 'rgba(249,115,22,0.2)' : 'rgba(255,255,255,0.05)'}; display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0; border:1px solid ${isUnread ? 'rgba(249,115,22,0.35)' : 'rgba(255,255,255,0.08)'}">🧑‍💻</div>
-        <div style="flex:1; min-width:0;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
-            <span style="font-size:0.8rem; font-weight:${isUnread ? '800' : '600'}; color:${isUnread ? 'white' : 'rgba(255,255,255,0.7)'};">${chatEsc(chatDisplayName(chat))}</span>
-            <span style="font-size:0.65rem; color:#555;">${time}</span>
+      <div data-seller-js-action="open-inbox-detail" data-chat-id="${chatEsc(chat.id)}" class="sjs-inbox-row ${isUnread ? 'is-unread' : ''}">
+        <div class="sjs-inbox-avatar">🧑‍💻</div>
+        <div class="sjs-inbox-body">
+          <div class="sjs-inbox-top">
+            <span class="sjs-inbox-name">${chatEsc(chatDisplayName(chat))}</span>
+            <span class="sjs-inbox-time">${time}</span>
           </div>
-          <div style="font-size:0.72rem; color:#888; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-            <span style="color:${isUnread ? '#f97316' : '#666'};">${senderLabel}:</span> ${preview}
+          <div class="sjs-inbox-preview">
+            <span class="sjs-inbox-sender">${senderLabel}:</span> ${preview}
           </div>
-          <div style="margin-top:3px; font-size:0.65rem; color:#555;">${orders} order · ${msgs.length} message${msgs.length !== 1 ? 's' : ''}</div>
+          <div class="sjs-inbox-meta">${orders} order · ${msgs.length} message${msgs.length !== 1 ? 's' : ''}</div>
         </div>
-        ${isUnread ? `<div style="min-width:20px; height:20px; padding:0 5px; border-radius:99px; background:#f97316; color:#0b0a0c; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0;">${unreadN}</div>` : ''}
+        ${isUnread ? `<div class="sjs-unread-pill">${unreadN}</div>` : ''}
       </div>`;
   }).join("");
 }
@@ -1505,8 +1427,8 @@ function renderInboxConvoList(chats) {
   const withChat = filteredInboxChats(chats);
 
   if (withChat.length === 0) {
-    listEl.innerHTML = `<div style="text-align:center; padding:3rem 1rem; color:#555; font-size:0.82rem; line-height:1.6;">
-      <div style="font-size:2rem; margin-bottom:0.5rem;">💬</div>
+    listEl.innerHTML = `<div class="sjs-convo-empty">
+      <div class="sjs-convo-empty-icon">💬</div>
       ${inboxSearch || inboxFilter === "unread" ? "No conversations match." : "No buyer messages yet.<br>Messages will appear here when a buyer contacts you."}
     </div>`;
     return;
@@ -1521,18 +1443,18 @@ function renderInboxConvoList(chats) {
     const senderLabel = last?.sender === "buyer" ? "Buyer" : "You";
 
     return `
-      <div onclick="openInboxDetail('${chatEsc(chat.id)}')" style="display:flex; align-items:center; gap:12px; padding:0.85rem; border-radius:12px; cursor:pointer; transition:background 0.15s; margin-bottom:4px; ${isUnread ? 'background:rgba(249,115,22,0.08); border:1px solid rgba(249,115,22,0.25);' : 'background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.05);'}" onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='${isUnread ? 'rgba(249,115,22,0.08)' : 'rgba(255,255,255,0.03)'}'">
-        <div style="width:42px; height:42px; border-radius:50%; background:${isUnread ? 'rgba(249,115,22,0.25)' : 'rgba(255,255,255,0.08)'}; display:flex; align-items:center; justify-content:center; font-size:1.2rem; flex-shrink:0;">🧑‍💻</div>
-        <div style="flex:1; min-width:0;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
-            <span style="font-size:0.8rem; font-weight:${isUnread ? '800' : '600'}; color:${isUnread ? 'white' : 'rgba(255,255,255,0.65)'};">${chatEsc(chatDisplayName(chat))}</span>
-            <span style="font-size:0.62rem; color:#555;">${time}</span>
+      <div data-seller-js-action="open-inbox-detail" data-chat-id="${chatEsc(chat.id)}" class="sjs-convo-card ${isUnread ? 'is-unread' : ''}">
+        <div class="sjs-convo-avatar">🧑‍💻</div>
+        <div class="sjs-inbox-body">
+          <div class="sjs-convo-top">
+            <span class="sjs-convo-name">${chatEsc(chatDisplayName(chat))}</span>
+            <span class="sjs-convo-time">${time}</span>
           </div>
-          <div style="font-size:0.7rem; color:#777; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-            <span style="color:${isUnread ? '#f97316' : '#555'};">${senderLabel}:</span> ${preview || 'No messages'}
+          <div class="sjs-convo-preview">
+            <span class="sjs-convo-sender">${senderLabel}:</span> ${preview || 'No messages'}
           </div>
         </div>
-        ${isUnread ? `<div style="min-width:20px; height:20px; padding:0 5px; border-radius:99px; background:#f97316; color:#0b0a0c; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0;">${unreadN}</div>` : ''}
+        ${isUnread ? `<div class="sjs-unread-pill">${unreadN}</div>` : ''}
       </div>`;
   }).join("");
 }
@@ -1578,7 +1500,7 @@ function renderInboxMessages(msgs) {
   if (!box) return;
 
   if (msgs.length === 0) {
-    box.innerHTML = `<div style="text-align:center; color:#555; font-size:0.8rem; padding:2rem;">No messages yet. Start the conversation!</div>`;
+    box.innerHTML = `<div class="sjs-msg-empty">No messages yet. Start the conversation!</div>`;
     return;
   }
 
@@ -1586,9 +1508,9 @@ function renderInboxMessages(msgs) {
     const isSeller = m.sender === "seller";
     const time = m.time ? new Date(m.time).toLocaleTimeString('en-US', {hour:'2-digit', minute:'2-digit'}) : "";
     return `
-      <div style="display:flex; flex-direction:column; align-items:${isSeller ? 'flex-end' : 'flex-start'};">
-        <span style="font-size:0.6rem; color:#555; margin-bottom:3px; padding-right:4px; padding-left:4px;">${isSeller ? 'YOU' : 'BUYER'} · ${time}</span>
-        <div style="max-width:80%; padding:0.6rem 0.9rem; border-radius:${isSeller ? '14px 14px 2px 14px' : '14px 14px 14px 2px'}; font-size:0.82rem; line-height:1.4; ${isSeller ? 'background:linear-gradient(135deg,#ea580c,#f97316); color:#0b0a0c; font-weight:700;' : 'background:rgba(255,255,255,0.08); color:white;'}">
+      <div class="sjs-msg-row ${isSeller ? 'is-seller' : 'is-buyer'}">
+        <span class="sjs-msg-meta">${isSeller ? 'YOU' : 'BUYER'} · ${time}</span>
+        <div class="sjs-msg-bubble">
           ${chatEsc(m.text)}
         </div>
       </div>`;
@@ -1624,4 +1546,33 @@ function closeInboxDetailSilent() {
 
 // Start inbox listener after all inbox state is declared
 if (currentSeller) initChatInbox();
+
+// Delegated event listener for dynamic seller UI (strict CSP, no inline handlers)
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-seller-js-action]");
+  if (!el) return;
+  const action = el.getAttribute("data-seller-js-action");
+  if (action === "edit-stock") {
+    window.editStock?.(el.getAttribute("data-id"));
+  } else if (action === "delete-product") {
+    window.deleteProduct?.(el.getAttribute("data-id"));
+  } else if (action === "open-chat") {
+    window.openChatModal?.(el.getAttribute("data-order-id"));
+  } else if (action === "open-receipt") {
+    window.openReceiptModal?.(el.getAttribute("data-order-id"));
+  } else if (action === "reject-order") {
+    window.rejectOrder?.(el.getAttribute("data-order-id"));
+  } else if (action === "update-status") {
+    window.updateOrderStatus?.(el.getAttribute("data-order-id"), el.getAttribute("data-status"));
+  } else if (action === "open-tracker") {
+    window.openTrackerModal?.(el.getAttribute("data-order-id"));
+  } else if (action === "reset-orders-filter") {
+    window.setOrdersFilter?.("all");
+    window.clearOrdersSearch?.();
+  } else if (action === "toggle-customer-group") {
+    window.toggleCustomerGroup?.(el.getAttribute("data-group-key"));
+  } else if (action === "open-inbox-detail") {
+    window.openInboxDetail?.(el.getAttribute("data-chat-id"));
+  }
+});
 

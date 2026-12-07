@@ -5,37 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Makan.ai | Digital Food Concierge</title>
     <script src="preferences.js"></script>
-    <script src="vendor/tailwindcss.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="vendor/tailwind.css">
+    <link rel="stylesheet" href="vendor/fonts/plus-jakarta-sans.css">
     <link rel="stylesheet" href="WADCSS.css">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+    <script src="vendor/leaflet/leaflet.js"></script>
 
     <!-- Session Guard: redirect if not logged in -->
-    <script>
-    (function() {
-        const saved = localStorage.getItem('makan_user');
-        if (!saved) {
-            window.location.href = 'login.html';
-        } else {
-            try {
-                window.currentUser = JSON.parse(saved);
-            } catch(e) {
-                localStorage.removeItem('makan_user');
-                window.location.href = 'login.html';
-            }
-        }
-    })();
-    </script>
+    <script src="buyer-guard.js"></script>
 </head>
-<script>
-function setQuery(val) {
-    const input = document.getElementById("chat-input");
-    if (!input) return;
-    input.value = val.split(' ')[1].toLowerCase();
-    window.sendMessage();
-}
-</script>
 <body class="text-white antialiased">
 
 <!-- Background Food Shadow Silhouettes -->
@@ -222,7 +200,7 @@ function setQuery(val) {
     <!-- Quick action links & User Controls -->
     <div class="nav-actions">
         <!-- Track Order Button -->
-        <button onclick="trackLatestOrderInChat ? trackLatestOrderInChat() : trackLatestOrder()" class="nav-pill-btn track-nav-btn" title="Track Live Order">
+        <button type="button" data-index-action="track" class="nav-pill-btn track-nav-btn" title="Track Live Order">
             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="1" y="3" width="15" height="13"></rect>
                 <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
@@ -233,7 +211,7 @@ function setQuery(val) {
         </button>
 
         <!-- History Button -->
-        <button onclick="showHistory()" class="nav-pill-btn history-nav-btn" title="Order History">
+        <button type="button" data-index-action="history" class="nav-pill-btn history-nav-btn" title="Order History">
             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
                 <path d="M3 3v5h5"></path>
@@ -243,7 +221,7 @@ function setQuery(val) {
         </button>
 
         <!-- Live Chat Button -->
-        <button onclick="openBuyerChatLatest()" id="nav-chat-btn" class="nav-pill-btn chat-nav-btn" title="Chat with Restaurant">
+        <button type="button" data-index-action="open-chat" id="nav-chat-btn" class="nav-pill-btn chat-nav-btn" title="Chat with Restaurant">
             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
             </svg>
@@ -252,27 +230,27 @@ function setQuery(val) {
         </button>
 
         <!-- Cart Button -->
-        <button onclick="viewCart()" id="nav-cart-btn" class="nav-pill-btn cart-nav-btn" title="View Shopping Cart">
+        <button type="button" data-index-action="view-cart" id="nav-cart-btn" class="nav-pill-btn cart-nav-btn" title="View Shopping Cart">
             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
                 <line x1="3" y1="6" x2="21" y2="6"></line>
                 <path d="M16 10a4 4 0 0 1-8 0"></path>
             </svg>
             <span class="nav-btn-text" data-i18n="nav_cart">Cart</span>
-            <span id="nav-cart-badge" class="nav-badge-unread" style="display:none; background:#f97316; color:#0b0a0c; border-color:#0b0a0c;">0</span>
+            <span id="nav-cart-badge" class="nav-badge-unread cart-badge-accent">0</span>
         </button>
 
         <span class="nav-divider"></span>
 
         <!-- Theme & Language Controls -->
-        <button type="button" class="pref-btn-theme" data-theme-toggle onclick="MakanPrefs.toggleTheme()">☀️</button>
-        <button type="button" class="pref-btn-lang" data-lang-toggle onclick="MakanPrefs.toggleLang()">🌐 EN</button>
+        <button type="button" class="pref-btn-theme" data-theme-toggle>☀️</button>
+        <button type="button" class="pref-btn-lang" data-lang-toggle>🌐 EN</button>
 
         <!-- User profile -->
         <span id="nav-username" class="nav-user-label"></span>
 
         <!-- Logout -->
-        <button onclick="handleLogout()" class="nav-logout-btn" title="Sign Out" data-i18n="sign_out">
+        <button type="button" data-index-action="logout" class="nav-logout-btn" title="Sign Out" data-i18n="sign_out">
             Sign Out
         </button>
     </div>
@@ -280,9 +258,9 @@ function setQuery(val) {
 
 <!-- Mobile Horizontal Filter Bar (visible on mobile screens) -->
 <div class="mobile-filter-bar">
-    <button onclick="setQuery('🍛 Food')" class="mobile-chip">🍛 <span data-i18n="cat_food">Food</span></button>
-    <button onclick="setQuery('🥤 Drinks')" class="mobile-chip">🥤 <span data-i18n="cat_drinks">Drinks</span></button>
-    <button onclick="setQuery('🍰 Dessert')" class="mobile-chip">🍰 <span data-i18n="cat_dessert">Dessert</span></button>
+    <button type="button" data-index-action="set-query" data-query="🍛 Food" class="mobile-chip">🍛 <span data-i18n="cat_food">Food</span></button>
+    <button type="button" data-index-action="set-query" data-query="🥤 Drinks" class="mobile-chip">🥤 <span data-i18n="cat_drinks">Drinks</span></button>
+    <button type="button" data-index-action="set-query" data-query="🍰 Dessert" class="mobile-chip">🍰 <span data-i18n="cat_dessert">Dessert</span></button>
 </div>
 
 <!-- Desktop Left Quick Filter Dock (hidden on mobile) -->
@@ -290,15 +268,15 @@ function setQuery(val) {
     <div class="dock-header">
         <span class="dock-title" data-i18n="dock_menu">MENU</span>
     </div>
-    <button onclick="setQuery('🍛 Food')" class="tag-chip-vertical" title="Food Menu">
+    <button type="button" data-index-action="set-query" data-query="🍛 Food" class="tag-chip-vertical" title="Food Menu">
         <span class="chip-emoji">🍛</span>
         <span class="chip-text" data-i18n="cat_food">Food</span>
     </button>
-    <button onclick="setQuery('🥤 Drinks')" class="tag-chip-vertical" title="Drinks Menu">
+    <button type="button" data-index-action="set-query" data-query="🥤 Drinks" class="tag-chip-vertical" title="Drinks Menu">
         <span class="chip-emoji">🥤</span>
         <span class="chip-text" data-i18n="cat_drinks">Drinks</span>
     </button>
-    <button onclick="setQuery('🍰 Dessert')" class="tag-chip-vertical" title="Dessert Menu">
+    <button type="button" data-index-action="set-query" data-query="🍰 Dessert" class="tag-chip-vertical" title="Dessert Menu">
         <span class="chip-emoji">🍰</span>
         <span class="chip-text" data-i18n="cat_dessert">Dessert</span>
     </button>
@@ -312,16 +290,16 @@ function setQuery(val) {
             <span class="sender-name">Assistant Bot</span>
             <p data-i18n-html="welcome_msg">Hello! Welcome to <b>Makan.ai</b>. Choose one of our 3 menu categories — <b>Food</b>, <b>Drinks</b>, or <b>Dessert</b> — and filter by <b>Cheap</b>, <b>Spicy</b>, or <b>Sweet</b>!</p>
             <div class="welcome-quick-actions">
-                <button onclick="setQuery('🍛 Food')" class="welcome-chip">🍛 <span data-i18n="cat_food">Food</span></button>
-                <button onclick="setQuery('🥤 Drinks')" class="welcome-chip">🥤 <span data-i18n="cat_drinks">Drinks</span></button>
-                <button onclick="setQuery('🍰 Dessert')" class="welcome-chip">🍰 <span data-i18n="cat_dessert">Dessert</span></button>
+                <button type="button" data-index-action="set-query" data-query="🍛 Food" class="welcome-chip">🍛 <span data-i18n="cat_food">Food</span></button>
+                <button type="button" data-index-action="set-query" data-query="🥤 Drinks" class="welcome-chip">🥤 <span data-i18n="cat_drinks">Drinks</span></button>
+                <button type="button" data-index-action="set-query" data-query="🍰 Dessert" class="welcome-chip">🍰 <span data-i18n="cat_dessert">Dessert</span></button>
             </div>
         </div>
     </div>
 </main>
 
 <!-- Floating Cart Trigger Button -->
-<div id="cart-trigger" onclick="viewCart()" class="cart-float hidden" title="View Shopping Cart">
+<div id="cart-trigger" data-index-action="view-cart" class="cart-float hidden" title="View Shopping Cart">
     <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
         <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -331,9 +309,9 @@ function setQuery(val) {
 </div>
 
 <!-- Compatibility elements for scripts that look for these IDs/classes -->
-<div class="history-fab hidden" style="display:none;" onclick="showHistory()"></div>
-<button class="track-fab hidden" style="display:none;" onclick="trackLatestOrderInChat ? trackLatestOrderInChat() : trackLatestOrder()"><span class="track-text">TRACK ORDER</span></button>
-<div id="chat-fab" class="hidden" style="display:none;" onclick="openBuyerChatLatest()"><span id="chat-fab-badge"></span></div>
+<div class="history-fab hidden compat-hidden" data-index-action="history"></div>
+<button type="button" class="track-fab hidden compat-hidden" data-index-action="track"><span class="track-text">TRACK ORDER</span></button>
+<div id="chat-fab" class="hidden compat-hidden" data-index-action="open-chat"><span id="chat-fab-badge"></span></div>
 
 <!-- Footer Chat Input Bar -->
 <footer class="chat-input-bar">
@@ -344,10 +322,9 @@ function setQuery(val) {
             placeholder="Type your cravings (e.g. '2 bakso' or 'ayam bakar')..."
             data-i18n-placeholder="chat_placeholder"
             class="chat-input-field"
-            onkeypress="if(event.key === 'Enter') sendMessage()"
             autocomplete="off"
         >
-        <button onclick="sendMessage()" class="chat-send-btn" title="Send Message">
+        <button type="button" data-index-action="send-message" class="chat-send-btn" title="Send Message">
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="22" y1="2" x2="11" y2="13"></line>
                 <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
@@ -357,7 +334,7 @@ function setQuery(val) {
 </footer>
 
 <!-- Shopping Cart Drawer -->
-<div id="cart-drawer" class="hidden cart-drawer-overlay" onclick="if(event.target===this) closeCartDrawer()">
+<div id="cart-drawer" class="hidden cart-drawer-overlay">
     <div class="cart-drawer-panel">
         <!-- Cart Header -->
         <div class="cart-drawer-header">
@@ -369,12 +346,12 @@ function setQuery(val) {
                 </div>
             </div>
             <div class="flex items-center gap-2">
-                <button onclick="clearCart()" class="cart-clear-btn" title="Clear all items">
+                <button type="button" data-index-action="clear-cart" class="cart-clear-btn" title="Clear all items">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                     </svg>
                 </button>
-                <button onclick="closeCartDrawer()" class="cart-close-btn" title="Close cart">
+                <button type="button" data-index-action="close-cart" class="cart-close-btn" title="Close cart">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="18" y1="6" x2="6" y2="18"></line>
                         <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -396,11 +373,11 @@ function setQuery(val) {
                 </div>
             </div>
             <div class="cart-footer-actions">
-                <button onclick="closeCartDrawer(); setQuery('📖 Menu');" class="cart-continue-btn">
+                <button type="button" data-index-action="continue-shopping" class="cart-continue-btn">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
                     <span data-i18n="cart_continue">Continue Shopping</span>
                 </button>
-                <button onclick="startCheckout()" class="cart-checkout-btn">
+                <button type="button" data-index-action="checkout" class="cart-checkout-btn">
                     <span data-i18n="cart_checkout">Checkout</span>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                 </button>
@@ -420,14 +397,14 @@ function setQuery(val) {
                     <p class="text-[10px] text-white/80 font-medium">Chat: <span id="buyerChatOrderId"></span> · Live Chat</p>
                 </div>
             </div>
-            <button onclick="closeBuyerChat()" class="text-white/80 hover:text-white hover:bg-black/20 rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm transition-all" title="Close">✕</button>
+            <button type="button" data-index-action="close-buyer-chat" class="text-white/80 hover:text-white hover:bg-black/20 rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm transition-all" title="Close">✕</button>
         </div>
         <div id="buyerChatBody" class="flex-1 p-4 overflow-y-auto flex flex-col gap-3 custom-scroll">
-            <div style="text-align:center; color:#555; font-size:0.8rem; padding:1rem;">Loading messages...</div>
+            <div class="chat-empty-msg">Loading messages...</div>
         </div>
         <div class="p-3 border-t border-orange-500/10 bg-black/40 flex gap-2">
-            <input type="text" id="buyerChatInput" placeholder="Message the restaurant..." data-i18n-placeholder="buyer_chat_placeholder" class="flex-1 bg-white/5 border border-orange-500/20 rounded-xl px-4 py-2 text-sm outline-none focus:border-orange-400 transition-colors text-white" onkeypress="if(event.key==='Enter') sendBuyerChat()">
-            <button onclick="sendBuyerChat()" data-i18n="send" class="bg-gradient-to-r from-[#ea580c] to-[#f97316] text-white font-extrabold px-4 py-2 rounded-xl hover:opacity-95 shadow-md shadow-orange-500/25 transition-all text-sm">Send</button>
+            <input type="text" id="buyerChatInput" placeholder="Message the restaurant..." data-i18n-placeholder="buyer_chat_placeholder" class="flex-1 bg-white/5 border border-orange-500/20 rounded-xl px-4 py-2 text-sm outline-none focus:border-orange-400 transition-colors text-white">
+            <button type="button" data-index-action="send-buyer-chat" data-i18n="send" class="bg-gradient-to-r from-[#ea580c] to-[#f97316] text-white font-extrabold px-4 py-2 rounded-xl hover:opacity-95 shadow-md shadow-orange-500/25 transition-all text-sm">Send</button>
         </div>
     </div>
 </div>
@@ -449,22 +426,7 @@ function setQuery(val) {
 
 <script src="buyer-firebase.js" type="module"></script>
 <script src="WADJS.js"></script>
-<script>
-// Subtle navbar scroll shadow
-document.addEventListener("DOMContentLoaded", () => {
-    const chatWin = document.getElementById("chat-window");
-    const nav = document.querySelector(".nav-container");
-    if (chatWin && nav) {
-        chatWin.addEventListener("scroll", () => {
-            if (chatWin.scrollTop > 12) {
-                nav.classList.add("scrolled");
-            } else {
-                nav.classList.remove("scrolled");
-            }
-        }, { passive: true });
-    }
-});
-</script>
+<script src="index-init.js"></script>
 </body>
 </html>
 
