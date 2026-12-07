@@ -44,7 +44,6 @@ function loadCartFromStorage() {
 }
 
 window.addEventListener("load", async () => {
-    db = window.db;
     loadCartFromStorage();
     updateCartBadge();
     loadMenuRealtime();
@@ -712,64 +711,38 @@ window.finalizeOrder = async function(method) {
     isCheckingOut = true;
 
     try {
-        const { collection, addDoc, serverTimestamp, doc, updateDoc, getDoc } = await import("https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js");
+        const res = await fetch("/api/orders", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                items: cart,
+                method: method,
+                location: window.selectedLocation || { address: "Location not specified" },
+                notes: window.tempOrderNotes || ""
+            })
+        });
 
-        // Final stock validation & deduction at order time
-        for (const cartItem of cart) {
-            const productRef = doc(window.db, "products", cartItem.id);
-            const snap = await getDoc(productRef);
-            if (snap.exists()) {
-                const currentStock = snap.data().stock;
-                if (currentStock !== undefined && cartItem.quantity > currentStock) {
-                    appendMessage(`⚠️ Sorry, <b>${cartItem.name}</b> is now out of stock (only ${currentStock} left). Please adjust your cart.`);
-                    isCheckingOut = false;
-                    viewCart();
-                    return;
-                }
+        const data = await res.json();
+
+        if (res.status === 401) {
+            localStorage.removeItem("makan_user");
+            window.location.href = "login.html";
+            return;
+        }
+
+        if (!res.ok || !data.ok) {
+            if (data?.code === "insufficient_stock") {
+                appendMessage(`⚠️ ${data.error} Please adjust your cart.`);
+                viewCart();
+            } else {
+                appendMessage(`❌ ${data?.error || "Error processing your order. Please try again."}`);
             }
+            return;
         }
 
-        // Deduct stock NOW (at successful order time, not at add-to-cart)
-        for (const cartItem of cart) {
-            const productRef = doc(window.db, "products", cartItem.id);
-            const snap = await getDoc(productRef);
-            if (snap.exists()) {
-                const currentStock = snap.data().stock;
-                if (currentStock !== undefined) {
-                    await updateDoc(productRef, { stock: currentStock - cartItem.quantity });
-                }
-            }
-        }
-
-        const savedUser = window.currentUser || JSON.parse(localStorage.getItem("makan_user") || "{}");
-        const customerName = savedUser.displayName || savedUser.name || (savedUser.email ? savedUser.email.split('@')[0] : "Customer");
-        const customerEmail = savedUser.email || "";
-        const customerId = savedUser.uid || savedUser.id || "";
-
-        const orderData = {
-            items: cart,
-            totalPrice: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0),
-            method: method,
-            location: window.selectedLocation || { address: "Location not specified" },
-            status: "Processing",
-            timestamp: serverTimestamp(),
-            customerName: customerName,
-            customerEmail: customerEmail,
-            customerId: customerId,
-            notes: window.tempOrderNotes || ""
-        };
-
-        const orderRef = await addDoc(collection(window.db, "orders"), orderData);
-
-        if (window.logActivity) {
-            window.logActivity("checkout", {
-                orderId: orderRef.id,
-                method,
-                totalPrice: orderData.totalPrice,
-                items: (orderData.items || []).map(i => ({ id: i.id, name: i.name, qty: i.quantity, price: i.price })),
-                address: orderData.location?.address || ""
-            });
-        }
+        // Refresh menu stock after order deduction
+        fetchMenuFromApi();
 
         // Success
         appendMessage(`✅ <b>Order Successful!</b><br>Method: ${method}<br>Your food is being prepared. 🍳`);
@@ -918,43 +891,34 @@ window.sendMessage = async function () {
 };
 
 // ===============================
-// REALTIME MENU LOADER
+// REALTIME MENU LOADER (via /api/products)
 // ===============================
-let hasSeededDefaultMenu = false;
+let menuPollTimer = null;
 
-async function loadMenuRealtime() {
-    const { collection, onSnapshot, addDoc } = await import("https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js");
-    const q = collection(window.db, "products");
-    onSnapshot(q, async (snapshot) => {
-        const docs = snapshot.docs.map(doc => ({
-            id: doc.id,
-            ...doc.data()
-        }));
-
-        // Seed curated Food, Drinks & Dessert items if missing in Firestore (once per session)
-        if (!hasSeededDefaultMenu) {
-            hasSeededDefaultMenu = true;
-            const existingNames = new Set(docs.map(d => (d.name || "").toLowerCase().trim()));
-            const missing = DEFAULT_MENU_CATALOG.filter(item => !existingNames.has(item.name.toLowerCase().trim()));
-            if (missing.length > 0) {
-                for (const item of missing) {
-                    try {
-                        await addDoc(q, { ...item, createdAt: Date.now() });
-                    } catch (seedErr) {
-                        console.warn("Could not seed menu item:", item.name, seedErr);
-                    }
-                }
-            }
+async function fetchMenuFromApi() {
+    try {
+        const res = await fetch("/api/products", { credentials: "same-origin" });
+        if (res.status === 401) {
+            localStorage.removeItem("makan_user");
+            window.location.href = "login.html";
+            return;
         }
-
+        if (!res.ok) return;
+        const data = await res.json();
+        const docs = data?.items || [];
         menuData = docs.map(item => ({
             ...item,
             category: inferCategory(item)
         }));
-        console.log("Menu data loaded:", menuData.length, "items");
-    }, (error) => {
+    } catch (error) {
         console.error("Failed to load menu:", error);
-    });
+    }
+}
+
+async function loadMenuRealtime() {
+    await fetchMenuFromApi();
+    if (menuPollTimer) clearInterval(menuPollTimer);
+    menuPollTimer = setInterval(fetchMenuFromApi, 15000);
 }
 
 // ===============================
@@ -1177,28 +1141,44 @@ function showMap() {
     }, 500);
 }
 
+function parseOrderDate(t) {
+    if (!t) return null;
+    if (typeof t.toDate === "function") return t.toDate();
+    if (t.seconds) return new Date(t.seconds * 1000);
+    if (typeof t === "number" || typeof t === "string") {
+        const d = new Date(t);
+        return isNaN(d.getTime()) ? null : d;
+    }
+    return null;
+}
+
 // ===============================
 // ORDER HISTORY
 // ===============================
 async function showHistory() {
-    const { collection, query, getDocs, orderBy, limit } = await import("https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js");
     appendMessage("🔎 Fetching your recent order history...");
-    if (window.logActivity) window.logActivity("view_history", {});
 
     try {
-        const q = query(collection(db, "orders"), orderBy("timestamp", "desc"), limit(5));
-        const querySnapshot = await getDocs(q);
+        const res = await fetch("/api/orders?limit=5", { credentials: "same-origin" });
+        if (res.status === 401) {
+            localStorage.removeItem("makan_user");
+            window.location.href = "login.html";
+            return;
+        }
+        if (!res.ok) throw new Error("Failed to fetch history");
+        const payload = await res.json();
+        const orders = payload?.orders || [];
 
-        if (querySnapshot.empty) {
+        if (!orders.length) {
             appendMessage("No order history found yet.");
             return;
         }
 
         let historyHtml = `<div class="space-y-3 mt-2.5 max-w-md">`;
-        querySnapshot.forEach((doc) => {
-            const data = doc.data();
-            const orderId = doc.id;
-            const date = data.timestamp?.toDate().toLocaleString('en-US', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) || "Just now";
+        orders.forEach((data) => {
+            const orderId = data.id;
+            const parsedDate = parseOrderDate(data.timestamp);
+            const date = parsedDate ? parsedDate.toLocaleString('en-US', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : "Just now";
             const status = data.status || "Processing";
 
             let statusPillClass = "bg-cyan-500/15 text-cyan-400 border-cyan-500/30";
@@ -1245,17 +1225,9 @@ window.showHistory = showHistory;
 // ===============================
 window.trackLatestOrderInChat = async function(forcedOrderId) {
     try {
-        const { collection, getDocs, onSnapshot, doc } = await import("https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js");
-
         const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
         const rp  = (n) => "Rp " + (Number(n) || 0).toLocaleString("en-US");
-        const tsToDate = (t) => {
-            if (!t) return null;
-            if (t.toDate) return t.toDate();
-            if (t.seconds) return new Date(t.seconds * 1000);
-            if (typeof t === "number") return new Date(t);
-            return null;
-        };
+        const tsToDate = parseOrderDate;
         const fmtTime = (d) => d ? d.toLocaleString("en-US", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
         const normStatus = (s) => {
             const v = String(s || "Processing").toLowerCase().trim();
@@ -1267,14 +1239,15 @@ window.trackLatestOrderInChat = async function(forcedOrderId) {
             return "Processing";
         };
 
-        // Only orders belonging to the logged-in buyer
-        const user  = window.currentUser || JSON.parse(localStorage.getItem("makan_user") || "null");
-        const email = (user?.email || "").toLowerCase().trim();
-        const snapAll = await getDocs(collection(window.db, "orders"));
-        const mine = snapAll.docs
-            .map(d => ({ id: d.id, ...d.data() }))
-            .filter(o => !email || (o.customerEmail || "").toLowerCase().trim() === email)
-            .sort((a, b) => (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0));
+        const listRes = await fetch("/api/orders", { credentials: "same-origin" });
+        if (listRes.status === 401) {
+            localStorage.removeItem("makan_user");
+            window.location.href = "login.html";
+            return;
+        }
+        if (!listRes.ok) throw new Error("Failed to load orders");
+        const listData = await listRes.json();
+        const mine = listData?.orders || [];
 
         if (mine.length === 0) {
             appendMessage("🕵️‍♂️ You haven't placed any orders yet.");
@@ -1282,7 +1255,6 @@ window.trackLatestOrderInChat = async function(forcedOrderId) {
         }
 
         const orderId = forcedOrderId || mine[0].id;
-        if (window.logActivity) window.logActivity("track_order", { orderId });
         const containerId = "tracker-live-" + orderId + "-" + Date.now();
 
         // Picker when there is more than one order
@@ -1300,7 +1272,7 @@ window.trackLatestOrderInChat = async function(forcedOrderId) {
         appendMessage(`🔍 <b>Live Order Status:</b>${pickerHtml}
             <div id="${containerId}" class="mt-2 text-sm text-gray-400">Connecting to live feed...</div>`);
 
-        if (window.buyerTrackerUnsubscribe) window.buyerTrackerUnsubscribe();
+        if (window.buyerTrackerPollTimer) { clearInterval(window.buyerTrackerPollTimer); window.buyerTrackerPollTimer = null; }
         if (window.buyerDeliveryMap) { try { window.buyerDeliveryMap.remove(); } catch (e) {} window.buyerDeliveryMap = null; }
 
         const steps = [
@@ -1310,9 +1282,13 @@ window.trackLatestOrderInChat = async function(forcedOrderId) {
             { key: "Delivered",  label: "Delivered",          icon: "✅", desc: "Your order has arrived. Enjoy your meal!" }
         ];
 
-        window.buyerTrackerUnsubscribe = onSnapshot(doc(window.db, "orders", orderId), (docSnap) => {
-            if (!docSnap.exists()) return;
-            const order = docSnap.data();
+        let lastSignature = "";
+        const renderOrderTracker = (order) => {
+            if (!order) return;
+            const sig = JSON.stringify([order.status, order.driverLat, order.driverLng, (order.statusHistory || []).length]);
+            if (sig === lastSignature) return;
+            lastSignature = sig;
+
             const el = document.getElementById(containerId);
             if (!el) return;
 
@@ -1474,7 +1450,25 @@ window.trackLatestOrderInChat = async function(forcedOrderId) {
                     map.invalidateSize();
                 }, 100);
             }
-        });
+        };
+
+        const initialOrder = mine.find(o => o.id === orderId) || mine[0];
+        renderOrderTracker(initialOrder);
+
+        window.buyerTrackerPollTimer = setInterval(async () => {
+            const el = document.getElementById(containerId);
+            if (!el) {
+                clearInterval(window.buyerTrackerPollTimer);
+                window.buyerTrackerPollTimer = null;
+                return;
+            }
+            try {
+                const r = await fetch(`/api/orders?id=${encodeURIComponent(orderId)}`, { credentials: "same-origin" });
+                if (!r.ok) return;
+                const d = await r.json();
+                if (d?.order) renderOrderTracker(d.order);
+            } catch (_) {}
+        }, 4000);
 
     } catch (error) {
         console.error("Tracking Error:", error);

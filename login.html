@@ -655,50 +655,24 @@
     </p>
 </div>
 
-<!-- Firebase Firestore Integration -->
-<script type="module">
-import { collection, addDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
-import { db } from "./firebase-config.js";
-
-window.db = db;
-window._firestoreFns = { collection, addDoc, getDocs, query, where };
-
-// Check if user is already logged in
-const savedUser = localStorage.getItem('makan_user');
-if (savedUser) {
+<!-- Session Cookie Check -->
+<script>
+(async function verifyExistingSession() {
     try {
-        const u = JSON.parse(savedUser);
-        if (u.role === 'seller') {
-            window.location.href = 'seller.html';
-        } else {
-            window.location.href = 'index.html';
+        const res = await fetch('/api/auth/session', { credentials: 'same-origin' });
+        if (res.ok) {
+            const data = await res.json();
+            if (data && data.ok && data.user) {
+                localStorage.setItem('makan_user', JSON.stringify(data.user));
+                window.location.href = (data.user.role === 'seller') ? 'seller.html' : 'index.html';
+                return;
+            }
         }
-    } catch (e) {
         localStorage.removeItem('makan_user');
+    } catch (e) {
+        // Offline / local static fallback
     }
-}
-
-// Auto-seed default seller account if users collection has no sellers
-async function ensureDefaultSeller() {
-    try {
-        const q = query(collection(db, 'users'), where('role', '==', 'seller'));
-        const snap = await getDocs(q);
-        if (snap.empty) {
-            await addDoc(collection(db, 'users'), {
-                name: 'Admin Utama',
-                email: 'admin@admin.com',
-                password: 'admin',
-                role: 'seller',
-                createdAt: new Date().toISOString()
-            });
-            console.log('Initialized default seller account.');
-        }
-    } catch (err) {
-        console.warn('Init default seller check:', err);
-    }
-}
-
-ensureDefaultSeller();
+})();
 </script>
 
 <script>
@@ -813,7 +787,7 @@ function setLoading(btnId, loading, label) {
 }
 
 /* =====================================================
-   LOGIN — Powered by Firestore (Direct Account Store)
+   LOGIN — Cookie-based Session Authentication (/api/auth/login)
 ===================================================== */
 async function handleLogin(e) {
     e.preventDefault();
@@ -826,65 +800,26 @@ async function handleLogin(e) {
     setLoading('login-btn', true, 'Sign In');
 
     try {
-        const db = window.db;
-        const { collection, getDocs, query, where } = window._firestoreFns;
+        const res = await fetch('/api/auth/login', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
 
-        // Query Firestore users collection for matching email
-        const q = query(collection(db, 'users'), where('email', '==', email));
-        const snap = await getDocs(q);
-
-        if (snap.empty) {
-            // Check if default admin account login attempt
-            if (email === 'admin@admin.com' && password === 'admin') {
-                const newAdmin = {
-                    name: 'Admin Utama',
-                    email: 'admin@admin.com',
-                    password: 'admin',
-                    role: 'seller',
-                    createdAt: new Date().toISOString()
-                };
-                const docRef = await window._firestoreFns.addDoc(collection(db, 'users'), newAdmin);
-                localStorage.setItem('makan_user', JSON.stringify({ id: docRef.id, ...newAdmin }));
-                if (window.logActivity) window.logActivity('login', { email: newAdmin.email, name: newAdmin.name, role: 'seller' });
-                showMsg('login-success', '✅ Welcome Seller! Redirecting to Seller Dashboard...');
-                setTimeout(() => redirectByRole('seller'), 900);
-                return;
-            }
-
-            if (window.logActivity) window.logActivity('login_failed', { email, role, reason: 'account_not_found' });
+        if (!res.ok || !data.ok) {
             setLoading('login-btn', false, 'Sign In');
-            if (role === 'seller') {
-                showMsg('login-error', '❌ Seller account not found. Please contact the administrator.');
-            } else {
-                showMsg('login-error', '❌ Account not found. Please click "Create Account" to sign up.');
-            }
+            showMsg('login-error', '❌ ' + (data.error || 'Login failed.'));
             return;
         }
 
-        // Compare password directly from Firestore document
-        const userDoc = snap.docs[0].data();
-        const userId  = snap.docs[0].id;
-
-        if (userDoc.password !== password) {
-            if (window.logActivity) window.logActivity('login_failed', { email, role: userDoc.role || role, reason: 'wrong_password' });
-            setLoading('login-btn', false, 'Sign In');
-            showMsg('login-error', '❌ Incorrect password. Please try again.');
-            return;
-        }
-
-        // Save session in localStorage
-        const sessionUser = {
-            id: userId,
-            name: userDoc.name || email.split('@')[0],
-            email: userDoc.email,
-            role: userDoc.role || role
-        };
+        const sessionUser = data.user;
         localStorage.setItem('makan_user', JSON.stringify(sessionUser));
 
-        const targetRole = userDoc.role || role;
-        if (window.logActivity) window.logActivity('login', { email: sessionUser.email, name: sessionUser.name, role: targetRole });
+        const targetRole = sessionUser.role || role;
         showMsg('login-success', `✅ Login successful! Redirecting to ${targetRole === 'seller' ? 'Seller Dashboard' : 'Menu'}...`);
-        setTimeout(() => redirectByRole(targetRole), 900);
+        setTimeout(() => redirectByRole(targetRole), 600);
 
     } catch (err) {
         setLoading('login-btn', false, 'Sign In');
@@ -893,7 +828,7 @@ async function handleLogin(e) {
 }
 
 /* =====================================================
-   REGISTER — Stores Buyer Accounts & Passwords in Firestore
+   REGISTER — Creates Buyer Account & Sets Session Cookie
 ===================================================== */
 async function handleRegister(e) {
     e.preventDefault();
@@ -931,42 +866,23 @@ async function handleRegister(e) {
     setLoading('register-btn', true, 'Create Account');
 
     try {
-        const db = window.db;
-        const { collection, addDoc, getDocs, query, where } = window._firestoreFns;
+        const res = await fetch('/api/auth/register', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, email, password })
+        });
+        const data = await res.json();
 
-        // Check if email is already registered in Firestore
-        const checkQ = query(collection(db, 'users'), where('email', '==', email));
-        const checkSnap = await getDocs(checkQ);
-
-        if (!checkSnap.empty) {
+        if (!res.ok || !data.ok) {
             setLoading('register-btn', false, 'Create Account');
-            showMsg('register-error', '❌ This email is already registered. Please Sign In.');
+            showMsg('register-error', '❌ ' + (data.error || 'Registration failed.'));
             return;
         }
 
-        // Store new buyer account AND password in Firestore
-        const newAccount = {
-            name: name,
-            email: email,
-            password: password, // Stored in Firestore as requested
-            role: 'buyer',
-            createdAt: new Date().toISOString()
-        };
-
-        const docRef = await addDoc(collection(db, 'users'), newAccount);
-
-        // Store session
-        const sessionUser = {
-            id: docRef.id,
-            name: name,
-            email: email,
-            role: 'buyer'
-        };
-        localStorage.setItem('makan_user', JSON.stringify(sessionUser));
-
-        if (window.logActivity) window.logActivity('register', { name, email, role: 'buyer' });
-        showMsg('register-success', '✅ Account created and saved to the database! Redirecting...');
-        setTimeout(() => redirectByRole('buyer'), 1000);
+        localStorage.setItem('makan_user', JSON.stringify(data.user));
+        showMsg('register-success', '✅ Account created! Redirecting...');
+        setTimeout(() => redirectByRole('buyer'), 700);
 
     } catch (err) {
         setLoading('register-btn', false, 'Create Account');

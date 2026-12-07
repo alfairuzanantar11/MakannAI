@@ -292,6 +292,29 @@
     };
     window.t = t;
 
+    // Shared cookie-authenticated API helper (never touches third-party Firestore URLs from browser)
+    window.apiFetch = async function (url, options = {}) {
+        const opts = Object.assign({ credentials: "same-origin" }, options);
+        if (opts.body && typeof opts.body !== "string") {
+            opts.body = JSON.stringify(opts.body);
+            opts.headers = Object.assign({ "Content-Type": "application/json" }, opts.headers || {});
+        }
+        const res = await fetch(url, opts);
+        let data = null;
+        try {
+            data = await res.json();
+        } catch (_) {
+            data = { ok: res.ok };
+        }
+        if (!res.ok) {
+            const err = new Error(data?.error || `Request failed (${res.status})`);
+            err.status = res.status;
+            err.data = data;
+            throw err;
+        }
+        return data;
+    };
+
     const ACTION_METHODS = {
         // GET — Read / View / Track / Filter actions
         view_menu: "GET",

@@ -1,11 +1,4 @@
-// seller.js — Seller Dashboard Firebase logic
-import {
-  collection, addDoc, getDocs, updateDoc, deleteDoc,
-  doc, onSnapshot, arrayUnion, setDoc
-} from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
-import { db } from "./firebase-config.js";
-
-window.db = db;
+// seller.js — Seller Dashboard cookie-authenticated API logic (no direct Firestore browser calls)
 
 // ── In-page Toast & Confirm Helpers (ZAP/HUD safe) ────────
 function showSellerToast(message, type = "info") {
@@ -110,9 +103,34 @@ function checkSellerAuth() {
 
 const currentSeller = checkSellerAuth();
 
+async function verifySellerSessionCookie() {
+  try {
+    const res = await fetch("/api/auth/session", { credentials: "same-origin" });
+    if (res.status === 401) {
+      localStorage.removeItem("makan_user");
+      window.location.href = "login.html";
+      return false;
+    }
+    if (res.ok) {
+      const data = await res.json();
+      if (!data?.user || data.user.role !== "seller") {
+        window.location.href = "index.html";
+        return false;
+      }
+      localStorage.setItem("makan_user", JSON.stringify(data.user));
+      window.currentUser = data.user;
+    }
+    return true;
+  } catch (_) {
+    return true;
+  }
+}
+
 // ── Sign-out ──────────────────────────────────────────────
-window.handleLogout = function() {
-  if (window.logActivity) window.logActivity("logout", { role: "seller" });
+window.handleLogout = async function() {
+  try {
+    await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin", keepalive: true });
+  } catch (_) {}
   localStorage.removeItem("makan_user");
   window.location.href = "login.html";
 };
@@ -137,40 +155,47 @@ window.saveNewMenu = async function() {
   }
 
   try {
-    const docRef = await addDoc(collection(db, "products"), {
-      name, price, stock, emoji, tags,
-      createdAt: Date.now()
+    const res = await fetch("/api/products", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, price, stock, emoji, tags })
     });
+    const data = await res.json();
+    if (res.status === 401) { localStorage.removeItem("makan_user"); window.location.href = "login.html"; return; }
+    if (!res.ok || !data.ok) throw new Error(data.error || "Failed to add menu item");
 
-    if (window.logActivity) window.logActivity("add_menu", { id: docRef.id, name, price, stock, tags });
     showSellerToast("Menu item added successfully!", "success");
     window.toggleModal();
-    // clear input
     document.getElementById("newName").value = "";
     document.getElementById("newPrice").value = "";
     document.getElementById("newStock").value = "";
     document.getElementById("newEmoji").value = "";
     document.getElementById("newTags").value = "";
+    await fetchInventoryOnce();
   } catch (err) {
     showSellerToast("Failed to add menu item: " + err.message, "error");
   }
 };
 
-let inventoryUnsubscribe = null;
-let loggedInitialInventory = false;
-function loadInventory() {
-  if (inventoryUnsubscribe) return;
-  inventoryUnsubscribe = onSnapshot(collection(db, "products"), (snapshot) => {
-    menuData = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+let inventoryPollTimer = null;
+async function fetchInventoryOnce() {
+  try {
+    const res = await fetch("/api/products", { credentials: "same-origin" });
+    if (res.status === 401) { localStorage.removeItem("makan_user"); window.location.href = "login.html"; return; }
+    if (!res.ok) return;
+    const data = await res.json();
+    menuData = data?.items || [];
     renderInventory();
-    if (!loggedInitialInventory) {
-      loggedInitialInventory = true;
-      if (window.logActivity) window.logActivity("load_inventory", { itemCount: menuData.length });
-    }
-  }, (err) => {
+  } catch (err) {
     console.error("Error loading products:", err);
-    showSellerToast("Failed to sync inventory: " + err.message, "error");
-  });
+  }
+}
+
+function loadInventory() {
+  fetchInventoryOnce();
+  if (inventoryPollTimer) clearInterval(inventoryPollTimer);
+  inventoryPollTimer = setInterval(fetchInventoryOnce, 8000);
 }
 
 window.closeEditMenuModal = function() {
@@ -227,10 +252,19 @@ window.saveEditedMenu = async function() {
 
   if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
   try {
-    await updateDoc(doc(db, "products", id), { name, price, stock, emoji, tags });
-    if (window.logActivity) window.logActivity("edit_menu", { id, name, price, stock, tags });
+    const res = await fetch(`/api/products?id=${encodeURIComponent(id)}`, {
+      method: "PUT",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, name, price, stock, emoji, tags })
+    });
+    const data = await res.json();
+    if (res.status === 401) { localStorage.removeItem("makan_user"); window.location.href = "login.html"; return; }
+    if (!res.ok || !data.ok) throw new Error(data.error || "Failed to update item");
+
     window.closeEditMenuModal();
     showSellerToast(`Updated "${name}" (Stock: ${stock})`, "success");
+    await fetchInventoryOnce();
   } catch (err) {
     showEditMenuMsg("Failed to update item: " + err.message);
     showSellerToast("Failed to update item: " + err.message, "error");
@@ -253,9 +287,16 @@ window.deleteProduct = async function(id) {
   if (!confirmed) return;
 
   try {
-    await deleteDoc(doc(db, "products", id));
-    if (window.logActivity) window.logActivity("delete_menu", { id, name: item.name });
+    const res = await fetch(`/api/products?id=${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      credentials: "same-origin"
+    });
+    const data = await res.json();
+    if (res.status === 401) { localStorage.removeItem("makan_user"); window.location.href = "login.html"; return; }
+    if (!res.ok || !data.ok) throw new Error(data.error || "Failed to delete product");
+
     showSellerToast(`Deleted "${item.name}"`, "success");
+    await fetchInventoryOnce();
   } catch (err) {
     showSellerToast("Failed to delete product: " + err.message, "error");
   }
@@ -359,10 +400,20 @@ function getCustomerInfo(order) {
   return { key, name, email, initials };
 }
 
+function toOrderDate(timestamp) {
+  if (!timestamp) return null;
+  if (typeof timestamp.toDate === "function") return timestamp.toDate();
+  if (timestamp.seconds) return new Date(timestamp.seconds * 1000);
+  if (typeof timestamp === "number" || typeof timestamp === "string") {
+    const d = new Date(timestamp);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  return null;
+}
+
 function formatOrderDate(timestamp) {
-  if (!timestamp) return "Recent";
-  const date = timestamp.toDate ? timestamp.toDate() : new Date((timestamp.seconds || 0) * 1000);
-  if (isNaN(date.getTime())) return "Recent";
+  const date = toOrderDate(timestamp);
+  if (!date) return "Recent";
   
   const now = new Date();
   const diffMinutes = Math.floor((now - date) / 60000);
@@ -491,9 +542,9 @@ function _buildReceiptHTML(order) {
 
   // Prepare order timestamp
   let orderTimestamp = "";
-  if (order.timestamp) {
-    const ts = order.timestamp.toDate ? order.timestamp.toDate() : new Date((order.timestamp.seconds||0)*1000);
-    orderTimestamp = ts.toLocaleString("en-US", { day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit" });
+  const parsedTs = toOrderDate(order.timestamp);
+  if (parsedTs) {
+    orderTimestamp = parsedTs.toLocaleString("en-US", { day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit" });
   } else {
     orderTimestamp = dateStr;
   }
@@ -879,7 +930,8 @@ function renderCustomerOrders() {
     }
     const group = customerMap.get(info.key);
     group.orders.push(order);
-    const ts = order.timestamp?.seconds || 0;
+    const tsObj = toOrderDate(order.timestamp);
+    const ts = tsObj ? Math.floor(tsObj.getTime() / 1000) : 0;
     if (ts > group.latestTimestamp) group.latestTimestamp = ts;
     if (normalizeOrderStatus(order.status) === "pending") group.hasPending = true;
   });
@@ -1079,23 +1131,26 @@ function renderCustomerOrders() {
   }).join('');
 }
 
-let loggedInitialOrders = false;
-function loadOrders() {
-  onSnapshot(collection(db, "orders"), (snap) => {
-    const orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+let ordersPollTimer = null;
+async function fetchOrdersOnce() {
+  try {
+    const res = await fetch("/api/orders", { credentials: "same-origin" });
+    if (res.status === 401) { localStorage.removeItem("makan_user"); window.location.href = "login.html"; return; }
+    if (!res.ok) return;
+    const data = await res.json();
+    const orders = data?.orders || [];
     window.activeOrders = orders.reduce((acc, o) => { acc[o.id] = o; return acc; }, {});
-
-    orders.sort((a, b) => (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0));
     window.allIncomingOrders = orders;
-
-    if (!loggedInitialOrders) {
-      loggedInitialOrders = true;
-      if (window.logActivity) window.logActivity("load_orders", { orderCount: orders.length });
-    }
-
-    // Render grouped customer UI
     renderCustomerOrders();
-  });
+  } catch (err) {
+    console.error("Error loading orders:", err);
+  }
+}
+
+function loadOrders() {
+  fetchOrdersOnce();
+  if (ordersPollTimer) clearInterval(ordersPollTimer);
+  ordersPollTimer = setInterval(fetchOrdersOnce, 4000);
 }
 
 // Attach Search input listener
@@ -1113,17 +1168,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
 window.updateOrderStatus = async function(orderId, status) {
   try {
-    await updateDoc(doc(db, "orders", orderId), {
-      status,
-      statusHistory: arrayUnion({ status, time: Date.now() })
+    const res = await fetch(`/api/orders?id=${encodeURIComponent(orderId)}`, {
+      method: "PUT",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: orderId, status })
     });
-    if (window.logActivity) window.logActivity("update_order_status", { orderId, status });
-    if (status === "On the Way") {
-      await updateDoc(doc(db, "orders", orderId), {
-        driverLat: -6.2849,
-        driverLng: 107.1706
-      });
-    }
+    const data = await res.json();
+    if (res.status === 401) { localStorage.removeItem("makan_user"); window.location.href = "login.html"; return; }
+    if (!res.ok || !data.ok) throw new Error(data.error || "Failed to update status");
+    await fetchOrdersOnce();
   } catch (e) {
     console.error("Error updating status:", e);
     showSellerToast("Failed to update status: " + e.message, "error");
@@ -1131,10 +1185,9 @@ window.updateOrderStatus = async function(orderId, status) {
 };
 
 // ── Seller Chat Modal ─────────────────────────────────────
-window.activeChatUnsubscribe = null;
-window.currentChatOrderId    = null;
+let modalChatPollTimer = null;
+window.currentChatOrderId = null;
 
-// Chat = satu thread per buyer (collection "chats", id = email buyer)
 function chatKeyForOrder(order) {
   return getCustomerInfo(order).key.replace(/\//g, "_");
 }
@@ -1143,11 +1196,35 @@ function chatEsc(s) {
 }
 async function sendSellerChatTo(key, order, text) {
   const info = order ? getCustomerInfo(order) : null;
-  const now = Date.now();
-  const data = { buyerKey: key, lastMessageAt: now, messages: arrayUnion({ sender: "seller", text, time: now }) };
-  if (info) { data.buyerName = info.name; data.buyerEmail = info.email; }
-  await setDoc(doc(db, "chats", key), data, { merge: true });
-  if (window.logActivity) window.logActivity("seller_send_chat", { buyerKey: key, message: text });
+  const res = await fetch(`/api/chats?key=${encodeURIComponent(key)}`, {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      key,
+      text,
+      ...(info ? { buyerName: info.name, buyerEmail: info.email } : {})
+    })
+  });
+  if (res.ok) {
+    await fetchAllInboxChats();
+  }
+}
+
+function renderOrderChatModalMessages(msgs) {
+  const box = document.getElementById("chatBody");
+  if (!box) return;
+  box.innerHTML = msgs.map(m => `
+    <div class="flex flex-col ${m.sender === "seller" ? "items-end" : "items-start"}">
+      <span class="text-[8px] text-gray-500 mb-0.5">${m.sender.toUpperCase()}</span>
+      <div class="px-3 py-2 rounded-xl max-w-[80%] text-sm
+        ${m.sender === "seller"
+          ? "bg-gradient-to-r from-[#0284c7] to-[#00f2fe] text-white font-medium rounded-tr-sm shadow-sm"
+          : "bg-white/10 text-white rounded-tl-sm"}">
+        ${chatEsc(m.text)}
+      </div>
+    </div>`).join("");
+  box.scrollTop = box.scrollHeight;
 }
 
 window.openChatModal = function(orderId) {
@@ -1159,29 +1236,24 @@ window.openChatModal = function(orderId) {
   window.currentChatOrderId = orderId;
   window.currentChatKey = key;
   markChatRead(key);
-  if (window.logActivity) window.logActivity("open_chat", { orderId, buyerKey: key });
 
-  if (window.activeChatUnsubscribe) window.activeChatUnsubscribe();
-  window.activeChatUnsubscribe = onSnapshot(doc(db, "chats", key), (snap) => {
-    const msgs = snap.exists() ? (snap.data().messages || []) : [];
-    const box  = document.getElementById("chatBody");
-    box.innerHTML = msgs.map(m => `
-      <div class="flex flex-col ${m.sender === "seller" ? "items-end" : "items-start"}">
-        <span class="text-[8px] text-gray-500 mb-0.5">${m.sender.toUpperCase()}</span>
-        <div class="px-3 py-2 rounded-xl max-w-[80%] text-sm
-          ${m.sender === "seller"
-            ? "bg-gradient-to-r from-[#0284c7] to-[#00f2fe] text-white font-medium rounded-tr-sm shadow-sm"
-            : "bg-white/10 text-white rounded-tl-sm"}">
-          ${chatEsc(m.text)}
-        </div>
-      </div>`).join("");
-    box.scrollTop = box.scrollHeight;
-  });
+  const loadThread = async () => {
+    try {
+      const res = await fetch(`/api/chats?key=${encodeURIComponent(key)}`, { credentials: "same-origin" });
+      if (!res.ok) return;
+      const data = await res.json();
+      renderOrderChatModalMessages(data?.chat?.messages || []);
+    } catch (_) {}
+  };
+
+  if (modalChatPollTimer) clearInterval(modalChatPollTimer);
+  loadThread();
+  modalChatPollTimer = setInterval(loadThread, 3000);
 };
 
 window.closeChatModal = function() {
   document.getElementById("chatModal").classList.add("hidden");
-  if (window.activeChatUnsubscribe) window.activeChatUnsubscribe();
+  if (modalChatPollTimer) { clearInterval(modalChatPollTimer); modalChatPollTimer = null; }
 };
 
 document.getElementById("sendChatBtn")?.addEventListener("click", async () => {
@@ -1190,6 +1262,11 @@ document.getElementById("sendChatBtn")?.addEventListener("click", async () => {
   if (!val || !window.currentChatKey) return;
   input.value = "";
   await sendSellerChatTo(window.currentChatKey, window.activeOrders[window.currentChatOrderId], val);
+  const res = await fetch(`/api/chats?key=${encodeURIComponent(window.currentChatKey)}`, { credentials: "same-origin" });
+  if (res.ok) {
+    const data = await res.json();
+    renderOrderChatModalMessages(data?.chat?.messages || []);
+  }
 });
 
 // ── Map Tracker ───────────────────────────────────────────
@@ -1210,10 +1287,12 @@ window.openTrackerModal = function(orderId) {
     driverMarker.on("dragend", async () => {
       if (!window.currentMapOrderId) return;
       const pos = driverMarker.getLatLng();
-      await updateDoc(doc(db, "orders", window.currentMapOrderId), {
-        driverLat: pos.lat, driverLng: pos.lng
+      await fetch(`/api/orders?id=${encodeURIComponent(window.currentMapOrderId)}`, {
+        method: "PUT",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: window.currentMapOrderId, driverLat: pos.lat, driverLng: pos.lng })
       });
-      if (window.logActivity) window.logActivity("update_driver_location", { orderId: window.currentMapOrderId, driverLat: pos.lat, driverLng: pos.lng });
     });
   }
 
@@ -1231,26 +1310,37 @@ window.closeTrackerModal = function() {
 
 // Start loading when page ready
 if (currentSeller) {
-  loadInventory();
-  loadOrders();
+  verifySellerSessionCookie().then((ok) => {
+    if (!ok) return;
+    loadInventory();
+    loadOrders();
+  });
 }
 
 // ── Chat Inbox (Seller Private Chat Panel) — satu thread per buyer ──
-let inboxUnsubscribe       = null;
+let inboxPollTimer         = null;
 let currentInboxChatKey    = null;
-let inboxChatUnsubscribe   = null;
+let inboxChatPollTimer     = null;
 let inboxChatsCache        = [];
 
-/** Realtime listener: collection "chats" (1 dokumen = 1 buyer) */
-function initChatInbox() {
-  inboxUnsubscribe = onSnapshot(collection(db, "chats"), (snap) => {
-    inboxChatsCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+async function fetchAllInboxChats() {
+  try {
+    const res = await fetch("/api/chats", { credentials: "same-origin" });
+    if (!res.ok) return;
+    const data = await res.json();
+    inboxChatsCache = data?.chats || [];
     renderChatInboxSection(inboxChatsCache);
     updateUnreadBadge(inboxChatsCache);
     if (!document.getElementById("chatInboxPanel")?.classList.contains("hidden")) {
       renderInboxConvoList(inboxChatsCache);
     }
-  });
+  } catch (_) {}
+}
+
+function initChatInbox() {
+  fetchAllInboxChats();
+  if (inboxPollTimer) clearInterval(inboxPollTimer);
+  inboxPollTimer = setInterval(fetchAllInboxChats, 5000);
 }
 
 function lastMsg(chat) { return (chat.messages || []).at(-1); }
@@ -1262,8 +1352,14 @@ function unreadCount(chat) {
 }
 
 async function markChatRead(key) {
-  try { await setDoc(doc(db, "chats", key), { sellerReadAt: Date.now() }, { merge: true }); }
-  catch (e) { console.error("markChatRead:", e); }
+  try {
+    await fetch(`/api/chats?key=${encodeURIComponent(key)}`, {
+      method: "PUT",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key })
+    });
+  } catch (e) { console.error("markChatRead:", e); }
 }
 
 let inboxFilter = "all";   // all | unread
@@ -1283,9 +1379,13 @@ window.setInboxSearch = function(v) {
   renderInboxConvoList(inboxChatsCache);
 };
 window.markAllInboxRead = async function() {
-  const now = Date.now();
-  await Promise.all(inboxChatsCache.filter(c => unreadCount(c) > 0)
-    .map(c => setDoc(doc(db, "chats", c.id), { sellerReadAt: now }, { merge: true })));
+  await fetch("/api/chats", {
+    method: "PUT",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ markAllRead: true })
+  });
+  await fetchAllInboxChats();
 };
 
 function filteredInboxChats(chats) {
@@ -1451,15 +1551,21 @@ window.openInboxDetail = function(chatKey) {
   detailEl.style.display = "flex";
   detailEl.classList.remove("hidden");
 
-  if (inboxChatUnsubscribe) inboxChatUnsubscribe();
-  inboxChatUnsubscribe = onSnapshot(doc(db, "chats", chatKey), (snap) => {
-    const d = snap.exists() ? snap.data() : {};
-    const msgs = d.messages || [];
-    renderInboxMessages(msgs);
-    // new message while conversation is open -> mark as read immediately
-    const l = msgs.at(-1);
-    if (l && l.sender === "buyer" && (l.time || 0) > (d.sellerReadAt || 0) && currentInboxChatKey === chatKey) markChatRead(chatKey);
-  });
+  if (inboxChatPollTimer) clearInterval(inboxChatPollTimer);
+  const pollInboxThread = async () => {
+    try {
+      const res = await fetch(`/api/chats?key=${encodeURIComponent(chatKey)}`, { credentials: "same-origin" });
+      if (!res.ok) return;
+      const payload = await res.json();
+      const d = payload?.chat || {};
+      const msgs = d.messages || [];
+      renderInboxMessages(msgs);
+      const l = msgs.at(-1);
+      if (l && l.sender === "buyer" && (l.time || 0) > (d.sellerReadAt || 0) && currentInboxChatKey === chatKey) markChatRead(chatKey);
+    } catch (_) {}
+  };
+  pollInboxThread();
+  inboxChatPollTimer = setInterval(pollInboxThread, 3000);
 
   document.getElementById("inboxChatInput")?.focus();
 };
@@ -1494,6 +1600,11 @@ window.sendInboxReply = async function() {
   if (!val || !currentInboxChatKey) return;
   input.value = "";
   await sendSellerChatTo(currentInboxChatKey, null, val);
+  const res = await fetch(`/api/chats?key=${encodeURIComponent(currentInboxChatKey)}`, { credentials: "same-origin" });
+  if (res.ok) {
+    const payload = await res.json();
+    renderInboxMessages(payload?.chat?.messages || []);
+  }
 };
 
 window.closeInboxDetail = function() {
@@ -1504,7 +1615,7 @@ window.closeInboxDetail = function() {
 function closeInboxDetailSilent() {
   const detailEl = document.getElementById("inboxChatDetail");
   if (detailEl) { detailEl.style.display = "none"; detailEl.classList.add("hidden"); }
-  if (inboxChatUnsubscribe) { inboxChatUnsubscribe(); inboxChatUnsubscribe = null; }
+  if (inboxChatPollTimer) { clearInterval(inboxChatPollTimer); inboxChatPollTimer = null; }
   currentInboxChatKey = null;
 }
 

@@ -1,14 +1,21 @@
-import { collection, addDoc, updateDoc, doc } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
-import { db } from "./firebase-config.js";
+// seller-firebase.js — Cookie-authenticated Seller API helpers
 
-window.db = db;
-
-// Save new menu to Firestore
 window.saveMenuToFirestore = async function(item) {
-  return await addDoc(collection(db, "products"), item);
+  const res = await fetch("/api/products", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(item)
+  });
+  return await res.json();
 };
 
-// Update stock
 window.updateStockFirestore = async function(id, stock) {
-  return await updateDoc(doc(db, "products", id), { stock });
+  const res = await fetch(`/api/products?id=${encodeURIComponent(id)}`, {
+    method: "PUT",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id, stock })
+  });
+  return await res.json();
 };

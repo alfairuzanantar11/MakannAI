@@ -846,31 +846,34 @@
 
 </div>
 
-<!-- Seller Firestore Logic for Accounts -->
-<script type="module">
-import { collection, query, where, getDocs, addDoc } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
-import { db } from "./firebase-config.js";
-
-window.db = db;
-
-/* ---- Load seller accounts directly from Firestore ---- */
+<!-- Seller Accounts API Integration (Session Cookie Auth) -->
+<script>
+/* ---- Load seller accounts from /api/sellers ---- */
 window.loadSellerAccounts = async function() {
     const tbody = document.getElementById('seller-accounts-body');
     if (!tbody) return;
     try {
-        const q = query(collection(db, 'users'), where('role', '==', 'seller'));
-        const snap = await getDocs(q);
-        if (window.logActivity) window.logActivity('load_seller_accounts', { count: snap.size });
+        const res = await fetch('/api/sellers', { credentials: 'same-origin' });
+        if (res.status === 401) {
+            localStorage.removeItem('makan_user');
+            window.location.href = 'login.html';
+            return;
+        }
+        const payload = await res.json();
+        if (!res.ok || !payload.ok) {
+            tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-red-400 text-sm">${payload.error || 'Failed to load seller accounts.'}</td></tr>`;
+            return;
+        }
 
-        if (snap.empty) {
-            tbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-gray-500 text-sm">No seller accounts found in Firestore.</td></tr>';
+        const sellers = payload.sellers || [];
+        if (sellers.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-gray-500 text-sm">No seller accounts found.</td></tr>';
             return;
         }
 
         const currentUser = JSON.parse(localStorage.getItem('makan_user') || '{}');
         tbody.innerHTML = '';
-        snap.forEach(d => {
-            const data = d.data();
+        sellers.forEach(data => {
             const isCurrentUser = currentUser.email && currentUser.email.toLowerCase() === (data.email || '').toLowerCase();
             const date = data.createdAt ? new Date(data.createdAt).toLocaleDateString('en-US') : '—';
             tbody.innerHTML += `
@@ -881,7 +884,7 @@ window.loadSellerAccounts = async function() {
                     </td>
                     <td class="p-3 text-sm text-cyan-400 font-medium" data-label="Email">${data.email || '—'}</td>
                     <td class="p-3" data-label="Password">
-                        <span class="seller-pw-mask" data-pw="${data.password || ''}" onclick="this.textContent = this.textContent === '••••••••' ? this.dataset.pw : '••••••••'" title="Click to show/hide">••••••••</span>
+                        <span class="text-xs text-gray-400" title="Protected on server">••••••••</span>
                     </td>
                     <td class="p-3 text-xs text-gray-500" data-label="Created">${date}</td>
                     <td class="p-3 text-right" data-label="Status"><span style="font-size:10px;background:rgba(34,197,94,0.1);color:#4ade80;padding:3px 10px;border-radius:99px;font-weight:700;border:1px solid rgba(34,197,94,0.2);">Active</span></td>
@@ -892,16 +895,15 @@ window.loadSellerAccounts = async function() {
     }
 };
 
-/* ---- Create new seller account in Firestore ---- */
+/* ---- Create new seller account via /api/sellers ---- */
 window.createSellerAccount = async function() {
-    const name        = document.getElementById('new-seller-name').value.trim();
-    const prefix      = document.getElementById('new-seller-email-prefix').value.trim().toLowerCase();
-    const password    = document.getElementById('new-seller-password').value;
-    const btn         = document.getElementById('create-seller-btn');
+    const name     = document.getElementById('new-seller-name').value.trim();
+    const prefix   = document.getElementById('new-seller-email-prefix').value.trim().toLowerCase();
+    const password = document.getElementById('new-seller-password').value;
+    const btn      = document.getElementById('create-seller-btn');
 
     const email = prefix + '@admin.com';
 
-    // Validate
     if (!name) { showSellerMsg('❌ Please enter a full name.', 'error'); return; }
     if (!prefix) { showSellerMsg('❌ Please enter an email prefix.', 'error'); return; }
     if (password.length < 6) { showSellerMsg('❌ Password must be at least 6 characters.', 'error'); return; }
@@ -914,44 +916,34 @@ window.createSellerAccount = async function() {
     btn.innerHTML = '<span style="display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.3);border-top-color:white;border-radius:50%;animation:spin 0.6s linear infinite;vertical-align:middle;margin-right:6px;"></span> Creating...';
 
     try {
-        // Check if email already exists
-        const checkQ = query(collection(db, 'users'), where('email', '==', email));
-        const checkSnap = await getDocs(checkQ);
-        if (!checkSnap.empty) {
-            showSellerMsg('❌ Email ' + email + ' is already registered.', 'error');
+        const res = await fetch('/api/sellers', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, prefix, email, password })
+        });
+        const data = await res.json();
+
+        if (!res.ok || !data.ok) {
+            showSellerMsg('❌ ' + (data.error || 'Failed to create seller account.'), 'error');
             btn.innerHTML = 'Create Account';
             btn.disabled  = false;
             return;
         }
 
-        const currentUser = JSON.parse(localStorage.getItem('makan_user') || '{}');
-
-        // Save directly to Firestore collection 'users'
-        await addDoc(collection(db, 'users'), {
-            name: name,
-            email: email,
-            password: password, // Stored in Firestore as requested!
-            role: 'seller',
-            createdAt: new Date().toISOString(),
-            createdBy: currentUser.email || 'seller'
-        });
-
-        showSellerMsg(`✅ Seller account "${name}" (${email}) created successfully in Firestore!`, 'success');
-        if (window.logActivity) window.logActivity('create_seller_account', { name, email, createdBy: currentUser.email || 'seller' });
+        showSellerMsg(`✅ Seller account "${name}" (${email}) created successfully!`, 'success');
         btn.innerHTML = 'Create Account';
         btn.disabled  = false;
 
-        // Clear fields
         document.getElementById('new-seller-name').value         = '';
         document.getElementById('new-seller-email-prefix').value = '';
         document.getElementById('new-seller-password').value     = '';
         document.getElementById('seller-email-preview').textContent = 'yourname@admin.com';
 
-        // Reload seller accounts list
         setTimeout(() => {
             window.loadSellerAccounts();
             window.closeAddSellerModal();
-        }, 1200);
+        }, 1000);
 
     } catch (err) {
         showSellerMsg(`❌ Error: ${err.message}`, 'error');
@@ -975,7 +967,6 @@ function showSellerMsg(msg, type) {
     }
 }
 
-// Initial load
 window.loadSellerAccounts();
 </script>
 
