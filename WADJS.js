@@ -644,7 +644,7 @@ window.processCheckout = function() {
     let itemsHtml = cart.map(item => `
         <div class="flex justify-between items-center text-xs py-1.5 border-b border-white/5">
             <span class="text-white/90 font-medium">${item.emoji || "🍽️"} ${item.name} <span class="text-gray-400">×${item.quantity}</span></span>
-            <span class="text-cyan-400 font-semibold">Rp ${(item.price * item.quantity).toLocaleString()}</span>
+            <span class="text-orange-400 font-semibold">Rp ${(item.price * item.quantity).toLocaleString()}</span>
         </div>
     `).join('');
 
@@ -652,15 +652,15 @@ window.processCheckout = function() {
         <div class="bot-avatar">🧾</div>
         <div class="bubble-bot" style="width: 100%; max-width: 380px; min-width: 0;">
             <span class="sender-name">Order Summary</span>
-            <div class="flex items-center gap-1.5 text-[10px] text-cyan-400 mb-2.5 bg-cyan-500/10 border border-cyan-500/25 px-2.5 py-1.5 rounded-lg">
+            <div class="flex items-center gap-1.5 text-[10px] text-orange-400 mb-2.5 bg-orange-500/10 border border-orange-500/25 px-2.5 py-1.5 rounded-lg">
                 <span>📍</span>
                 <span class="truncate">${selectedLocation.address || "Location set"}</span>
             </div>
             <div class="my-3 text-gray-300">
                 ${itemsHtml}
-                <div class="flex justify-between items-center font-extrabold mt-3 text-white border-t border-cyan-500/30 pt-2.5">
+                <div class="flex justify-between items-center font-extrabold mt-3 text-white border-t border-orange-500/30 pt-2.5">
                     <span class="text-xs uppercase tracking-wide text-gray-300">Total</span>
-                    <span class="text-base text-cyan-400 font-extrabold">Rp ${total.toLocaleString()}</span>
+                    <span class="text-base text-orange-400 font-extrabold">Rp ${total.toLocaleString()}</span>
                 </div>
             </div>
             <p class="text-[10px] uppercase tracking-wider font-bold mb-2 text-gray-400">Select Payment Method:</p>
@@ -980,7 +980,7 @@ function buildFoodCardsHtml(items) {
                         <span class="tag-badge">${catLabel}</span>
                         ${flavorBadges.join("")}
                         <span class="text-[10px] text-gray-400">${_t("js_stock")}: ${item.stock ?? "∞"}</span>
-                        ${qtyInCart > 0 ? `<span class="tag-badge flavor-badge-cart" style="background:rgba(0,242,254,0.15); color:#00f2fe; border:1px solid rgba(0,242,254,0.3);">🛒 ${qtyInCart} ${_t("js_in_cart")}</span>` : ''}
+                        ${qtyInCart > 0 ? `<span class="tag-badge flavor-badge-cart" style="background:rgba(249,115,22,0.15); color:#f97316; border:1px solid rgba(249,115,22,0.3);">🛒 ${qtyInCart} ${_t("js_in_cart")}</span>` : ''}
                     </div>
                 </div>
             </div>
@@ -1111,16 +1111,16 @@ function showMap() {
         <div class="bg-white/5 p-4 rounded-2xl border border-white/10 shadow-lg">
             <div class="flex items-center justify-between mb-2.5">
                 <span class="text-xs font-bold text-white flex items-center gap-1.5">📍 Set Shipping Address Pin:</span>
-                <span class="text-[10px] text-cyan-400 font-medium">Drag pin to set exact spot</span>
+                <span class="text-[10px] text-orange-400 font-medium">Drag pin to set exact spot</span>
             </div>
             <div class="flex gap-2 mb-2.5">
-                <input type="text" id="${searchInputId}" placeholder="Search place or street name..." class="flex-1 min-w-0 bg-black/50 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-cyan-400 transition-colors" onkeypress="if(event.key === 'Enter') window.performGeocode('${searchInputId}', '${mapId}')">
-                <button id="search-btn-${mapId}" onclick="window.performGeocode('${searchInputId}', '${mapId}')" class="bg-gradient-to-r from-[#0284c7] to-[#00f2fe] text-white font-bold px-3.5 rounded-xl flex items-center justify-center text-xs hover:opacity-95 shadow-md shadow-cyan-500/25 transition-all">🔍</button>
+                <input type="text" id="${searchInputId}" placeholder="Search place or street name..." class="flex-1 min-w-0 bg-black/50 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-orange-400 transition-colors" onkeypress="if(event.key === 'Enter') window.performGeocode('${searchInputId}', '${mapId}')">
+                <button id="search-btn-${mapId}" onclick="window.performGeocode('${searchInputId}', '${mapId}')" class="bg-gradient-to-r from-[#ea580c] to-[#f97316] text-white font-bold px-3.5 rounded-xl flex items-center justify-center text-xs hover:opacity-95 shadow-md shadow-orange-500/25 transition-all">🔍</button>
             </div>
-            <div id="${mapId}" style="height: 190px; width: 100%; border-radius: 12px; margin-bottom: 10px; border: 1px solid rgba(0,242,254,0.18);"></div>
+            <div id="${mapId}" style="height: 190px; width: 100%; border-radius: 12px; margin-bottom: 10px; border: 1px solid rgba(249,115,22,0.18);"></div>
             <input type="text" id="${addressInputId}"
                 placeholder="House Details (e.g., Black Gate)"
-                class="w-full bg-black/50 border border-white/10 rounded-xl px-3 py-2 text-xs text-white mb-2.5 outline-none focus:border-cyan-400 transition-colors">
+                class="w-full bg-black/50 border border-white/10 rounded-xl px-3 py-2 text-xs text-white mb-2.5 outline-none focus:border-orange-400 transition-colors">
             <button onclick="window.confirmLocation('${addressInputId}')" class="btn-pill btn-orange w-full py-2.5 font-extrabold text-xs">
                 Confirm Location
             </button>
@@ -1181,13 +1181,13 @@ async function showHistory() {
             const date = parsedDate ? parsedDate.toLocaleString('en-US', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : "Just now";
             const status = data.status || "Processing";
 
-            let statusPillClass = "bg-cyan-500/15 text-cyan-400 border-cyan-500/30";
+            let statusPillClass = "bg-orange-500/15 text-orange-400 border-orange-500/30";
             if (status === "Preparing") statusPillClass = "bg-yellow-500/15 text-yellow-400 border-yellow-500/30";
             else if (status === "On the Way") statusPillClass = "bg-blue-500/15 text-blue-400 border-blue-500/30";
             else if (status === "Delivered" || status === "Selesai") statusPillClass = "bg-green-500/15 text-green-400 border-green-500/30";
 
             historyHtml += `
-                <div class="bg-white/5 border border-white/10 rounded-2xl p-3.5 text-left transition-all hover:border-cyan-500/30">
+                <div class="bg-white/5 border border-white/10 rounded-2xl p-3.5 text-left transition-all hover:border-orange-500/30">
                     <div class="flex justify-between items-center mb-2.5 pb-2 border-b border-white/5">
                         <div class="flex items-center gap-2">
                             <span class="text-[10px] font-mono font-bold text-gray-300">#${orderId.slice(-5).toUpperCase()}</span>
@@ -1201,9 +1201,9 @@ async function showHistory() {
                     <div class="flex justify-between items-center border-t border-white/5 pt-2.5 mt-1">
                         <div>
                             <span class="text-[9px] text-gray-400 uppercase tracking-wider block">Total</span>
-                            <span class="text-sm font-extrabold text-cyan-400">Rp ${(data.totalPrice || 0).toLocaleString()}</span>
+                            <span class="text-sm font-extrabold text-orange-400">Rp ${(data.totalPrice || 0).toLocaleString()}</span>
                         </div>
-                        <button onclick="window.openBuyerChat('${orderId}')" class="text-xs bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 border border-cyan-500/25 px-3 py-1.5 rounded-xl font-bold transition-all flex items-center gap-1.5">
+                        <button onclick="window.openBuyerChat('${orderId}')" class="text-xs bg-orange-500/10 hover:bg-orange-500/20 text-orange-400 border border-orange-500/25 px-3 py-1.5 rounded-xl font-bold transition-all flex items-center gap-1.5">
                             💬 Chat
                         </button>
                     </div>
@@ -1264,7 +1264,7 @@ window.trackLatestOrderInChat = async function(forcedOrderId) {
                     const ns = normStatus(o.status);
                     const active = o.id === orderId;
                     return `<button onclick="window.trackLatestOrderInChat('${o.id}')"
-                        class="text-[10px] font-bold px-2.5 py-1 rounded-full border transition-all ${active ? 'bg-cyan-500/25 border-cyan-400 text-cyan-300' : 'bg-white/5 border-white/10 text-gray-400 hover:border-cyan-500/40'}">
+                        class="text-[10px] font-bold px-2.5 py-1 rounded-full border transition-all ${active ? 'bg-orange-500/25 border-orange-400 text-orange-300' : 'bg-white/5 border-white/10 text-gray-400 hover:border-orange-500/40'}">
                         #${o.id.slice(-5).toUpperCase()} · ${ns}</button>`;
                 }).join("")}
             </div>` : "";
@@ -1320,7 +1320,7 @@ window.trackLatestOrderInChat = async function(forcedOrderId) {
             const orderDate = fmtTime(tsToDate(order.timestamp));
 
             const badgeClass = {
-                "Processing": "bg-cyan-500/15 text-cyan-300 border-cyan-500/30",
+                "Processing": "bg-orange-500/15 text-orange-300 border-orange-500/30",
                 "Preparing":  "bg-yellow-500/15 text-yellow-300 border-yellow-500/30",
                 "On the Way": "bg-blue-500/15 text-blue-300 border-blue-500/30",
                 "Delivered":  "bg-green-500/15 text-green-300 border-green-500/30",
@@ -1351,16 +1351,16 @@ window.trackLatestOrderInChat = async function(forcedOrderId) {
                         <div class="flex gap-3">
                             <div class="flex flex-col items-center">
                                 <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs flex-shrink-0 ${
-                                    done ? 'bg-cyan-400 text-black font-bold' :
-                                    active ? 'bg-cyan-500/20 border border-cyan-400 shadow-[0_0_10px_#00f2fe] animate-pulse' :
+                                    done ? 'bg-orange-400 text-black font-bold' :
+                                    active ? 'bg-orange-500/20 border border-orange-400 shadow-[0_0_10px_#f97316] animate-pulse' :
                                     'bg-white/5 border border-white/10 grayscale opacity-50'}">${done ? '✓' : step.icon}</div>
-                                ${last ? '' : `<div class="w-0.5 flex-1 min-h-[22px] ${idx < currentIdx ? 'bg-cyan-400' : 'bg-white/10'}"></div>`}
+                                ${last ? '' : `<div class="w-0.5 flex-1 min-h-[22px] ${idx < currentIdx ? 'bg-orange-400' : 'bg-white/10'}"></div>`}
                             </div>
                             <div class="pb-4 -mt-0.5">
                                 <div class="text-xs ${reached ? 'text-white font-bold' : 'text-gray-500'}">${step.label}
-                                    ${active ? '<span class="ml-1 text-[9px] text-cyan-300 font-bold">● NOW</span>' : ''}</div>
+                                    ${active ? '<span class="ml-1 text-[9px] text-orange-300 font-bold">● NOW</span>' : ''}</div>
                                 <div class="text-[10px] ${reached ? 'text-gray-400' : 'text-gray-600'}">${step.desc}</div>
-                                ${reached && t ? `<div class="text-[9px] text-cyan-400/80 mt-0.5">${fmtTime(t)}</div>` : ''}
+                                ${reached && t ? `<div class="text-[9px] text-orange-400/80 mt-0.5">${fmtTime(t)}</div>` : ''}
                             </div>
                         </div>`;
                     }).join("")}
@@ -1369,7 +1369,7 @@ window.trackLatestOrderInChat = async function(forcedOrderId) {
             el.innerHTML = `
                 <div class="bg-white/5 border border-white/10 rounded-2xl p-4 w-full max-w-sm shadow-xl">
                     <div class="flex justify-between items-center mb-1">
-                        <span class="text-[10px] font-bold text-cyan-400 uppercase tracking-widest">Live Tracker 🛵</span>
+                        <span class="text-[10px] font-bold text-orange-400 uppercase tracking-widest">Live Tracker 🛵</span>
                         <span class="text-[10px] text-gray-500 font-mono">#${orderId.slice(-5).toUpperCase()}</span>
                     </div>
                     <div class="flex justify-between items-center mb-3">
@@ -1378,14 +1378,14 @@ window.trackLatestOrderInChat = async function(forcedOrderId) {
                     </div>
                     <div class="text-sm font-bold text-white mb-2">${headline}</div>
                     <div class="relative h-1.5 bg-white/10 rounded-full mb-5 overflow-hidden">
-                        <div class="absolute top-0 left-0 h-full ${rejected ? 'bg-red-500' : 'bg-gradient-to-r from-[#0284c7] to-[#00f2fe]'} rounded-full transition-all duration-1000" style="width:${progress}%"></div>
+                        <div class="absolute top-0 left-0 h-full ${rejected ? 'bg-red-500' : 'bg-gradient-to-r from-[#ea580c] to-[#f97316]'} rounded-full transition-all duration-1000" style="width:${progress}%"></div>
                     </div>
 
                     ${timelineHtml}
 
                     ${showMap ? `
                         <div class="bg-black/40 px-3 py-2 rounded-xl mb-2 border border-white/10 flex items-center gap-2">
-                            <span class="bg-cyan-500/20 text-cyan-300 p-1.5 rounded-full text-[10px]">🛵</span>
+                            <span class="bg-orange-500/20 text-orange-300 p-1.5 rounded-full text-[10px]">🛵</span>
                             <span class="text-[11px] font-bold text-white tracking-wide" id="eta-display-${mapContainerId}">Calculating ETA...</span>
                         </div>
                         <div id="${mapContainerId}" class="w-full h-36 rounded-xl bg-black/40 border border-white/10 mb-4 z-0 relative overflow-hidden"></div>
@@ -1403,7 +1403,7 @@ window.trackLatestOrderInChat = async function(forcedOrderId) {
                         </div>
                         <div class="flex justify-between items-center border-t border-white/5 pt-2 mb-3">
                             <span class="text-[10px] text-gray-400 uppercase tracking-wider">Total</span>
-                            <span class="text-sm font-extrabold text-cyan-400">${rp(total)}</span>
+                            <span class="text-sm font-extrabold text-orange-400">${rp(total)}</span>
                         </div>
                         <div class="text-[10px] text-gray-400 space-y-1">
                             <div class="flex gap-2"><span>💳</span><span>${esc(order.method || order.paymentMethod || "QRIS")}</span></div>
@@ -1412,7 +1412,7 @@ window.trackLatestOrderInChat = async function(forcedOrderId) {
                         </div>
                     </div>
 
-                    <button onclick="window.openBuyerChat()" class="w-full mt-3 bg-cyan-500/10 border border-cyan-500/25 text-cyan-400 font-bold py-2 rounded-xl text-xs hover:bg-cyan-500/20 transition-all">
+                    <button onclick="window.openBuyerChat()" class="w-full mt-3 bg-orange-500/10 border border-orange-500/25 text-orange-400 font-bold py-2 rounded-xl text-xs hover:bg-orange-500/20 transition-all">
                         💬 Chat with Merchant
                     </button>
                 </div>
@@ -1432,7 +1432,7 @@ window.trackLatestOrderInChat = async function(forcedOrderId) {
                     const homeIcon   = L.divIcon({ className: 'bg-transparent', html: '<div class="text-xl">🏠</div>', iconSize: [24, 24] });
                     L.marker([driverLat, driverLng], { icon: driverIcon }).addTo(map);
                     L.marker([homeLat, homeLng], { icon: homeIcon }).addTo(map);
-                    L.polyline([[driverLat, driverLng], [homeLat, homeLng]], { color: '#00f2fe', weight: 3, dashArray: '5, 5' }).addTo(map);
+                    L.polyline([[driverLat, driverLng], [homeLat, homeLng]], { color: '#f97316', weight: 3, dashArray: '5, 5' }).addTo(map);
                     window.buyerDeliveryMap = map;
 
                     const distMeters = map.distance([driverLat, driverLng], [homeLat, homeLng]);

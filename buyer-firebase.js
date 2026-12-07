@@ -91,7 +91,7 @@ function renderBuyerChatMessages(msgs) {
         <span class="text-[8px] text-gray-500 mb-0.5">${isBuyer ? "YOU" : "RESTAURANT"} · ${time}</span>
         <div class="px-3 py-2 rounded-xl max-w-[80%] text-sm
           ${isBuyer
-            ? "bg-gradient-to-r from-[#0284c7] to-[#00f2fe] text-white font-medium rounded-tr-sm shadow-md shadow-cyan-500/20"
+            ? "bg-gradient-to-r from-[#ea580c] to-[#f97316] text-white font-medium rounded-tr-sm shadow-md shadow-orange-500/20"
             : "bg-white/10 text-white rounded-tl-sm"}">
           ${escapeChatHtml(m.text)}
         </div>

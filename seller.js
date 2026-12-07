@@ -8,8 +8,8 @@ function showSellerToast(message, type = "info") {
   const colors = {
     success: { bg: "rgba(16, 185, 129, 0.92)", border: "#34d399", text: "#ffffff" },
     error:   { bg: "rgba(239, 68, 68, 0.94)",  border: "#f87171", text: "#ffffff" },
-    warning: { bg: "rgba(245, 158, 11, 0.94)", border: "#fbbf24", text: "#030717" },
-    info:    { bg: "rgba(2, 132, 199, 0.94)",  border: "#00f2fe", text: "#ffffff" }
+    warning: { bg: "rgba(245, 158, 11, 0.94)", border: "#fbbf24", text: "#0b0a0c" },
+    info:    { bg: "rgba(234, 88, 12, 0.94)",  border: "#f97316", text: "#ffffff" }
   };
   const c = colors[type] || colors.info;
 
@@ -316,7 +316,7 @@ function renderInventory() {
       <tr class="table-row">
         <td class="p-3 text-sm font-medium text-white">${item.emoji || "🍽️"} ${item.name}</td>
         <td class="p-3 text-sm text-gray-400">${(item.tags || []).join(", ")}</td>
-        <td class="p-3 text-sm text-right font-medium text-cyan-400 font-semibold">Rp ${(item.price || 0).toLocaleString()}</td>
+        <td class="p-3 text-sm text-right font-medium text-orange-400 font-semibold">Rp ${(item.price || 0).toLocaleString()}</td>
         <td class="p-3 text-sm text-center">
           ${item.stock === 0
             ? '<span class="badge-low">OUT</span>'
@@ -997,7 +997,7 @@ function renderCustomerOrders() {
         </div>
         <div class="text-white/40 text-xs mt-1">
           ${isSearching || isFiltered
-            ? `<button onclick="setOrdersFilter('all'); clearOrdersSearch();" class="text-cyan-400 hover:underline mt-2 inline-block">Reset search & filters</button>`
+            ? `<button onclick="setOrdersFilter('all'); clearOrdersSearch();" class="text-orange-400 hover:underline mt-2 inline-block">Reset search & filters</button>`
             : "When buyers place food orders, they will appear here grouped by customer in real-time."}
         </div>
       </div>`;
@@ -1101,7 +1101,7 @@ function renderCustomerOrders() {
                   <div class="order-details-grid">
                     <div>
                       <div class="order-address-box">
-                        <span style="color:#00f2fe; flex-shrink:0;">📍</span>
+                        <span style="color:#f97316; flex-shrink:0;">📍</span>
                         <span>${address}</span>
                       </div>
                       ${notes ? `
@@ -1219,7 +1219,7 @@ function renderOrderChatModalMessages(msgs) {
       <span class="text-[8px] text-gray-500 mb-0.5">${m.sender.toUpperCase()}</span>
       <div class="px-3 py-2 rounded-xl max-w-[80%] text-sm
         ${m.sender === "seller"
-          ? "bg-gradient-to-r from-[#0284c7] to-[#00f2fe] text-white font-medium rounded-tr-sm shadow-sm"
+          ? "bg-gradient-to-r from-[#ea580c] to-[#f97316] text-white font-medium rounded-tr-sm shadow-sm"
           : "bg-white/10 text-white rounded-tl-sm"}">
         ${chatEsc(m.text)}
       </div>
@@ -1369,8 +1369,8 @@ window.setInboxFilter = function(f) {
   inboxFilter = f;
   document.querySelectorAll(".inbox-filter-btn").forEach(b => {
     const on = b.dataset.f === f;
-    b.style.background = on ? "rgba(0,242,254,0.2)" : "rgba(255,255,255,0.05)";
-    b.style.color = on ? "#00f2fe" : "rgba(255,255,255,0.55)";
+    b.style.background = on ? "rgba(249,115,22,0.2)" : "rgba(255,255,255,0.05)";
+    b.style.color = on ? "#f97316" : "rgba(255,255,255,0.55)";
   });
   renderInboxConvoList(inboxChatsCache);
 };
@@ -1450,19 +1450,19 @@ function renderChatInboxSection(chats) {
     const orders = buyerOrderCount(chat);
 
     return `
-      <div onclick="openInboxDetail('${chatEsc(chat.id)}')" style="display:flex; align-items:center; gap:12px; padding:0.9rem 1rem; border-bottom:1px solid rgba(255,255,255,0.05); cursor:pointer; transition:background 0.2s; ${isUnread ? 'background:rgba(0,242,254,0.06);' : ''}" onmouseover="this.style.background='rgba(255,255,255,0.03)'" onmouseout="this.style.background='${isUnread ? 'rgba(0,242,254,0.06)' : 'transparent'}'">
-        <div style="width:40px; height:40px; border-radius:50%; background:${isUnread ? 'rgba(0,242,254,0.2)' : 'rgba(255,255,255,0.05)'}; display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0; border:1px solid ${isUnread ? 'rgba(0,242,254,0.35)' : 'rgba(255,255,255,0.08)'}">🧑‍💻</div>
+      <div onclick="openInboxDetail('${chatEsc(chat.id)}')" style="display:flex; align-items:center; gap:12px; padding:0.9rem 1rem; border-bottom:1px solid rgba(255,255,255,0.05); cursor:pointer; transition:background 0.2s; ${isUnread ? 'background:rgba(249,115,22,0.06);' : ''}" onmouseover="this.style.background='rgba(255,255,255,0.03)'" onmouseout="this.style.background='${isUnread ? 'rgba(249,115,22,0.06)' : 'transparent'}'">
+        <div style="width:40px; height:40px; border-radius:50%; background:${isUnread ? 'rgba(249,115,22,0.2)' : 'rgba(255,255,255,0.05)'}; display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0; border:1px solid ${isUnread ? 'rgba(249,115,22,0.35)' : 'rgba(255,255,255,0.08)'}">🧑‍💻</div>
         <div style="flex:1; min-width:0;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
             <span style="font-size:0.8rem; font-weight:${isUnread ? '800' : '600'}; color:${isUnread ? 'white' : 'rgba(255,255,255,0.7)'};">${chatEsc(chatDisplayName(chat))}</span>
             <span style="font-size:0.65rem; color:#555;">${time}</span>
           </div>
           <div style="font-size:0.72rem; color:#888; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-            <span style="color:${isUnread ? '#00f2fe' : '#666'};">${senderLabel}:</span> ${preview}
+            <span style="color:${isUnread ? '#f97316' : '#666'};">${senderLabel}:</span> ${preview}
           </div>
           <div style="margin-top:3px; font-size:0.65rem; color:#555;">${orders} order · ${msgs.length} message${msgs.length !== 1 ? 's' : ''}</div>
         </div>
-        ${isUnread ? `<div style="min-width:20px; height:20px; padding:0 5px; border-radius:99px; background:#00f2fe; color:#030717; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0;">${unreadN}</div>` : ''}
+        ${isUnread ? `<div style="min-width:20px; height:20px; padding:0 5px; border-radius:99px; background:#f97316; color:#0b0a0c; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0;">${unreadN}</div>` : ''}
       </div>`;
   }).join("");
 }
@@ -1518,18 +1518,18 @@ function renderInboxConvoList(chats) {
     const senderLabel = last?.sender === "buyer" ? "Buyer" : "You";
 
     return `
-      <div onclick="openInboxDetail('${chatEsc(chat.id)}')" style="display:flex; align-items:center; gap:12px; padding:0.85rem; border-radius:12px; cursor:pointer; transition:background 0.15s; margin-bottom:4px; ${isUnread ? 'background:rgba(0,242,254,0.08); border:1px solid rgba(0,242,254,0.25);' : 'background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.05);'}" onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='${isUnread ? 'rgba(0,242,254,0.08)' : 'rgba(255,255,255,0.03)'}'">
-        <div style="width:42px; height:42px; border-radius:50%; background:${isUnread ? 'rgba(0,242,254,0.25)' : 'rgba(255,255,255,0.08)'}; display:flex; align-items:center; justify-content:center; font-size:1.2rem; flex-shrink:0;">🧑‍💻</div>
+      <div onclick="openInboxDetail('${chatEsc(chat.id)}')" style="display:flex; align-items:center; gap:12px; padding:0.85rem; border-radius:12px; cursor:pointer; transition:background 0.15s; margin-bottom:4px; ${isUnread ? 'background:rgba(249,115,22,0.08); border:1px solid rgba(249,115,22,0.25);' : 'background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.05);'}" onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='${isUnread ? 'rgba(249,115,22,0.08)' : 'rgba(255,255,255,0.03)'}'">
+        <div style="width:42px; height:42px; border-radius:50%; background:${isUnread ? 'rgba(249,115,22,0.25)' : 'rgba(255,255,255,0.08)'}; display:flex; align-items:center; justify-content:center; font-size:1.2rem; flex-shrink:0;">🧑‍💻</div>
         <div style="flex:1; min-width:0;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
             <span style="font-size:0.8rem; font-weight:${isUnread ? '800' : '600'}; color:${isUnread ? 'white' : 'rgba(255,255,255,0.65)'};">${chatEsc(chatDisplayName(chat))}</span>
             <span style="font-size:0.62rem; color:#555;">${time}</span>
           </div>
           <div style="font-size:0.7rem; color:#777; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-            <span style="color:${isUnread ? '#00f2fe' : '#555'};">${senderLabel}:</span> ${preview || 'No messages'}
+            <span style="color:${isUnread ? '#f97316' : '#555'};">${senderLabel}:</span> ${preview || 'No messages'}
           </div>
         </div>
-        ${isUnread ? `<div style="min-width:20px; height:20px; padding:0 5px; border-radius:99px; background:#00f2fe; color:#030717; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0;">${unreadN}</div>` : ''}
+        ${isUnread ? `<div style="min-width:20px; height:20px; padding:0 5px; border-radius:99px; background:#f97316; color:#0b0a0c; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0;">${unreadN}</div>` : ''}
       </div>`;
   }).join("");
 }
@@ -1585,7 +1585,7 @@ function renderInboxMessages(msgs) {
     return `
       <div style="display:flex; flex-direction:column; align-items:${isSeller ? 'flex-end' : 'flex-start'};">
         <span style="font-size:0.6rem; color:#555; margin-bottom:3px; padding-right:4px; padding-left:4px;">${isSeller ? 'YOU' : 'BUYER'} · ${time}</span>
-        <div style="max-width:80%; padding:0.6rem 0.9rem; border-radius:${isSeller ? '14px 14px 2px 14px' : '14px 14px 14px 2px'}; font-size:0.82rem; line-height:1.4; ${isSeller ? 'background:linear-gradient(135deg,#0284c7,#00f2fe); color:#030717; font-weight:700;' : 'background:rgba(255,255,255,0.08); color:white;'}">
+        <div style="max-width:80%; padding:0.6rem 0.9rem; border-radius:${isSeller ? '14px 14px 2px 14px' : '14px 14px 14px 2px'}; font-size:0.82rem; line-height:1.4; ${isSeller ? 'background:linear-gradient(135deg,#ea580c,#f97316); color:#0b0a0c; font-weight:700;' : 'background:rgba(255,255,255,0.08); color:white;'}">
           ${chatEsc(m.text)}
         </div>
       </div>`;
