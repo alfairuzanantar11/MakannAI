@@ -432,6 +432,21 @@ function setQuery(val) {
     </div>
 </div>
 
+<!-- Buyer Confirm Modal (replaces native confirm for ZAP/browser compatibility) -->
+<div id="buyerConfirmModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-[260]">
+    <div class="bg-[#050c1e] border border-cyan-500/25 rounded-2xl w-full max-w-sm p-5 animate-in shadow-2xl shadow-cyan-950/60">
+        <div class="flex items-center justify-between mb-2">
+            <h3 id="buyerConfirmTitle" class="text-sm font-extrabold text-white">Confirm Action</h3>
+            <button type="button" id="buyerConfirmCloseBtn" class="text-white/60 hover:text-white text-sm px-2 py-1 rounded-lg">✕</button>
+        </div>
+        <p id="buyerConfirmMessage" class="text-xs text-gray-300 leading-relaxed mb-4"></p>
+        <div class="flex gap-2 justify-end">
+            <button type="button" id="buyerConfirmCancelBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-white/10 text-gray-300 hover:bg-white/15 transition-all">Cancel</button>
+            <button type="button" id="buyerConfirmOkBtn" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-red-500 hover:bg-red-600 text-white transition-all">Clear Cart</button>
+        </div>
+    </div>
+</div>
+
 <script src="buyer-firebase.js" type="module"></script>
 <script src="WADJS.js"></script>
 <script>

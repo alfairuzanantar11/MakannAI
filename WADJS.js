@@ -64,7 +64,7 @@ window.confirmLocation = function(inputId) {
         appendMessage(`✅ Location saved: ${window.selectedLocation.address}`);
         processCheckout();
     } else {
-        alert("Location is not ready, please move the map pin.");
+        showCartToast("⚠️ Location is not ready, please move the map pin.", "warning");
     }
 };
 
@@ -145,9 +145,46 @@ window.removeFromCart = function(id) {
     showCartToast(`${removed.name} removed from cart`, "info");
 };
 
-window.clearCart = function() {
+function showBuyerConfirm(title, message, confirmLabel = "Confirm") {
+    return new Promise((resolve) => {
+        const modal     = document.getElementById("buyerConfirmModal");
+        const titleEl   = document.getElementById("buyerConfirmTitle");
+        const msgEl     = document.getElementById("buyerConfirmMessage");
+        const okBtn     = document.getElementById("buyerConfirmOkBtn");
+        const cancelBtn = document.getElementById("buyerConfirmCancelBtn");
+        const closeBtn  = document.getElementById("buyerConfirmCloseBtn");
+
+        if (!modal || !okBtn || !cancelBtn) {
+            resolve(window.confirm(message));
+            return;
+        }
+
+        titleEl.textContent = title;
+        msgEl.textContent   = message;
+        okBtn.textContent   = confirmLabel;
+
+        const cleanup = (result) => {
+            modal.classList.add("hidden");
+            okBtn.onclick = null;
+            cancelBtn.onclick = null;
+            if (closeBtn) closeBtn.onclick = null;
+            modal.onclick = null;
+            resolve(result);
+        };
+
+        okBtn.onclick     = () => cleanup(true);
+        cancelBtn.onclick = () => cleanup(false);
+        if (closeBtn) closeBtn.onclick = () => cleanup(false);
+        modal.onclick     = (e) => { if (e.target === modal) cleanup(false); };
+
+        modal.classList.remove("hidden");
+    });
+}
+
+window.clearCart = async function() {
     if (cart.length === 0) return;
-    if (!confirm("Remove all items from cart?")) return;
+    const confirmed = await showBuyerConfirm("Clear Cart", "Remove all items from your cart?", "Clear Cart");
+    if (!confirmed) return;
     cart = [];
     saveCartToStorage();
     updateCartBadge();
@@ -1077,7 +1114,7 @@ window.performGeocode = async function(inputId, mapId) {
             setTimeout(() => { btn.innerText = "🔍"; }, 2000);
         } else {
             btn.innerText = "❌";
-            alert("Location not found! Try searching for a street or city name.");
+            showCartToast("Location not found! Try searching for a street or city name.", "warning");
             setTimeout(() => { btn.innerText = "🔍"; }, 2000);
         }
     } catch(e) { console.error(e); }
@@ -1425,49 +1462,8 @@ window.trackLatestOrderInChat = async function(forcedOrderId) {
     }
 };
 
-// ===============================
-// BUYER-SELLER CHAT
-// ===============================
-window.currentBuyerChatId = null;
-
-window.openBuyerChat = function(orderId) {
-    document.getElementById("buyerChatModal").classList.remove("hidden");
-    document.getElementById("buyerChatOrderId").innerText = orderId.slice(0,5);
-    window.currentBuyerChatId = orderId;
-
-    if (window.buyerChatUnsubscribe) window.buyerChatUnsubscribe();
-    import("https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js").then(({ doc, onSnapshot }) => {
-        window.buyerChatUnsubscribe = onSnapshot(doc(window.db, "orders", orderId), (docSnap) => {
-            if(!docSnap.exists()) return;
-            const msgs = docSnap.data().chatMessages || [];
-            const box = document.getElementById("buyerChatBody");
-            box.innerHTML = msgs.map(m => `
-                <div class="flex flex-col ${m.sender === 'buyer' ? 'items-end' : 'items-start'}">
-                    <span class="text-[8px] text-gray-500 mb-0.5">${m.sender === 'buyer' ? 'YOU' : 'RESTAURANT'}</span>
-                    <div class="px-3 py-2 rounded-xl max-w-[80%] text-sm ${m.sender === 'buyer' ? 'bg-gradient-to-r from-[#0284c7] to-[#00f2fe] text-white font-medium rounded-tr-sm shadow-md shadow-cyan-500/20' : 'bg-white/10 text-white rounded-tl-sm'}">
-                        ${m.text}
-                    </div>
-                </div>
-            `).join("");
-            box.scrollTop = box.scrollHeight;
-        });
-    });
-};
-
-window.closeBuyerChat = function() {
-    document.getElementById("buyerChatModal").classList.add("hidden");
-};
-
-window.sendBuyerChat = async function() {
-    const input = document.getElementById("buyerChatInput");
-    const val = input.value.trim();
-    if(!val || !window.currentBuyerChatId) return;
-    input.value = "";
-    const { doc, updateDoc, arrayUnion } = await import("https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js");
-    await updateDoc(doc(window.db, "orders", window.currentBuyerChatId), {
-        chatMessages: arrayUnion({ sender: 'buyer', text: val, time: Date.now() })
-    });
-};
+// Buyer-to-Seller live chat (openBuyerChat, closeBuyerChat, sendBuyerChat)
+// is provided by buyer-firebase.js using the unified `chats/{buyerKey}` collection.
 
 // ===============================
 // SELLER LINK

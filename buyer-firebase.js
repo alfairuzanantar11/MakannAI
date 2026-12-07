@@ -1,14 +1,9 @@
 // buyer-firebase.js — Buyer page Firebase logic
-import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
 import {
-  getFirestore, collection, addDoc, getDocs, doc,
+  collection, addDoc, getDocs, doc,
   updateDoc, setDoc, onSnapshot, arrayUnion, query, orderBy, limit
 } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js";
-
-// ── Init Firebase (reuse if already initialized) ───────────
-const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
-const db  = getFirestore(app);
+import { db } from "./firebase-config.js";
 
 // expose globally so WADJS.js and inline scripts can use them
 window.db = db;
@@ -58,10 +53,18 @@ function escapeChatHtml(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 }
 
+function notifyBuyer(msg, type = "info") {
+  if (typeof window.showCartToast === "function") {
+    window.showCartToast(msg, type);
+  } else {
+    console.warn("[Buyer Notice]", msg);
+  }
+}
+
 // orderId diabaikan (parameter dipertahankan agar tombol lama tetap kompatibel)
 window.openBuyerChat = function() {
   const key = buyerChatKey();
-  if (!key) { alert("Please log in first."); return; }
+  if (!key) { notifyBuyer("Please log in first.", "warning"); return; }
   const user = window.currentUser || {};
 
   document.getElementById("buyerChatModal").classList.remove("hidden");
@@ -156,7 +159,7 @@ function hideBuyerChatBadge() {
 window.trackLatestOrder = async function() {
   const user = window.currentUser || JSON.parse(localStorage.getItem("makan_user") || "null");
   if (!user) {
-    alert("Please log in first.");
+    notifyBuyer("Please log in first.", "warning");
     return;
   }
 
@@ -166,7 +169,7 @@ window.trackLatestOrder = async function() {
     .sort((a, b) => (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0));
 
   if (!orders.length) {
-    alert("No orders found yet.");
+    notifyBuyer("No orders found yet.", "info");
     return;
   }
 

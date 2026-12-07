@@ -657,12 +657,8 @@
 
 <!-- Firebase Firestore Integration -->
 <script type="module">
-import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
-import { getFirestore, collection, addDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js";
-
-const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
-const db  = getFirestore(app);
+import { collection, addDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
+import { db } from "./firebase-config.js";
 
 window.db = db;
 window._firestoreFns = { collection, addDoc, getDocs, query, where };

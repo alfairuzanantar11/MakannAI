@@ -43,7 +43,6 @@
             try {
                 const user = JSON.parse(saved);
                 if (user.role !== 'seller' && !user.email.toLowerCase().endsWith('@admin.com')) {
-                    alert('Sellers only! Redirecting to the menu page...');
                     window.location.href = 'index.html';
                 } else {
                     window.currentUser = user;
@@ -606,6 +605,70 @@
         </div>
     </div>
 
+    <!-- Edit Menu Modal (replaces native prompt for ZAP/browser compatibility) -->
+    <div id="editMenuModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-[70]" onclick="if(event.target===this) closeEditMenuModal()">
+        <div class="modal-card w-full max-w-md" style="animation:slideUp 0.25s ease-out;">
+            <div class="modal-header">
+                <div>
+                    <p class="modal-header-title">Edit Menu Item</p>
+                    <p class="modal-header-sub">Update menu details and available stock</p>
+                </div>
+                <button type="button" onclick="closeEditMenuModal()" class="modal-close-btn">✕</button>
+            </div>
+            <form id="editMenuForm" onsubmit="event.preventDefault(); saveEditedMenu();">
+                <input type="hidden" id="editMenuId">
+                <div class="modal-body space-y-4">
+                    <div>
+                        <label class="modal-label">Item Name</label>
+                        <input type="text" id="editName" placeholder="Menu name" class="modal-input" required>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="modal-label">Price (Rp)</label>
+                            <input type="number" id="editPrice" min="0" placeholder="20000" class="modal-input" required>
+                        </div>
+                        <div>
+                            <label class="modal-label">Stock</label>
+                            <input type="number" id="editStockInput" min="0" placeholder="20" class="modal-input" required>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="modal-label">Emoji &amp; Tags (comma separated)</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="editEmoji" placeholder="🍲" class="modal-input" style="width:72px; flex:none;">
+                            <input type="text" id="editTags" placeholder="food, spicy" class="modal-input">
+                        </div>
+                    </div>
+                    <div id="edit-menu-msg" style="display:none; padding:0.6rem 0.9rem; border-radius:0.6rem; font-size:0.78rem; font-weight:600;"></div>
+                </div>
+                <div style="padding:1rem 1.5rem 1.5rem; display:flex; gap:0.75rem;">
+                    <button type="button" onclick="closeEditMenuModal()" class="modal-btn-cancel">Cancel</button>
+                    <button type="submit" id="saveEditMenuBtn" class="modal-btn-submit">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Reusable Confirmation Modal (replaces native confirm for ZAP/browser compatibility) -->
+    <div id="sellerConfirmModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-[350]">
+        <div class="modal-card w-full max-w-sm" style="animation:slideUp 0.2s ease-out;">
+            <div class="modal-header">
+                <div>
+                    <p class="modal-header-title" id="sellerConfirmTitle">Confirm Action</p>
+                    <p class="modal-header-sub" id="sellerConfirmSub">Please review before continuing</p>
+                </div>
+                <button type="button" id="sellerConfirmCloseBtn" class="modal-close-btn">✕</button>
+            </div>
+            <div class="modal-body">
+                <p id="sellerConfirmMessage" style="font-size:0.85rem; color:rgba(255,255,255,0.82); line-height:1.55; white-space:pre-line;"></p>
+            </div>
+            <div style="padding:1rem 1.5rem 1.5rem; display:flex; gap:0.75rem;">
+                <button type="button" id="sellerConfirmCancelBtn" class="modal-btn-cancel">Cancel</button>
+                <button type="button" id="sellerConfirmOkBtn" class="modal-btn-submit">Confirm</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Map Tracker Modal -->
     <div id="trackerModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50">
         <div style="background:#161616; border:1px solid rgba(255,255,255,0.08); border-radius:24px; width:100%; max-width:560px; padding:1.5rem; display:flex; flex-direction:column; height:600px; overflow:hidden; animation:modalSlideUp 0.3s cubic-bezier(0.16,1,0.3,1) forwards; box-shadow:0 24px 80px rgba(0,0,0,0.6);">
@@ -785,12 +848,8 @@
 
 <!-- Seller Firestore Logic for Accounts -->
 <script type="module">
-import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
-import { getFirestore, collection, query, where, getDocs, addDoc } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js";
-
-const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
-const db  = getFirestore(app);
+import { collection, query, where, getDocs, addDoc } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
+import { db } from "./firebase-config.js";
 
 window.db = db;
 

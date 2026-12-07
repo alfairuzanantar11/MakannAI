@@ -1,16 +1,86 @@
 // seller.js — Seller Dashboard Firebase logic
-import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
 import {
-  getFirestore, collection, addDoc, getDocs, updateDoc, deleteDoc,
-  doc, onSnapshot, arrayUnion, query, orderBy, setDoc
+  collection, addDoc, getDocs, updateDoc, deleteDoc,
+  doc, onSnapshot, arrayUnion, setDoc
 } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js";
-
-// ── Init Firebase ─────────────────────────────────────────
-const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
-const db  = getFirestore(app);
+import { db } from "./firebase-config.js";
 
 window.db = db;
+
+// ── In-page Toast & Confirm Helpers (ZAP/HUD safe) ────────
+function showSellerToast(message, type = "info") {
+  const existing = document.getElementById("seller-toast");
+  if (existing) existing.remove();
+
+  const colors = {
+    success: { bg: "rgba(16, 185, 129, 0.92)", border: "#34d399", text: "#ffffff" },
+    error:   { bg: "rgba(239, 68, 68, 0.94)",  border: "#f87171", text: "#ffffff" },
+    warning: { bg: "rgba(245, 158, 11, 0.94)", border: "#fbbf24", text: "#030717" },
+    info:    { bg: "rgba(2, 132, 199, 0.94)",  border: "#00f2fe", text: "#ffffff" }
+  };
+  const c = colors[type] || colors.info;
+
+  const toast = document.createElement("div");
+  toast.id = "seller-toast";
+  toast.style.cssText = `
+    position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+    background: ${c.bg}; color: ${c.text}; border: 1px solid ${c.border};
+    padding: 0.75rem 1.1rem; border-radius: 12px; font-size: 0.82rem; font-weight: 700;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45); max-width: 360px;
+    backdrop-filter: blur(10px); transition: opacity 0.25s ease, transform 0.25s ease;
+  `;
+  toast.textContent = message;
+  document.body.appendChild(toast);
+
+  setTimeout(() => {
+    toast.style.opacity = "0";
+    toast.style.transform = "translateY(8px)";
+    setTimeout(() => toast.remove(), 260);
+  }, 3000);
+}
+window.showSellerToast = showSellerToast;
+
+function showSellerConfirm({ title = "Confirm Action", subtitle = "Please review before continuing", message = "", confirmText = "Confirm", danger = false } = {}) {
+  return new Promise((resolve) => {
+    const modal     = document.getElementById("sellerConfirmModal");
+    const titleEl   = document.getElementById("sellerConfirmTitle");
+    const subEl     = document.getElementById("sellerConfirmSub");
+    const msgEl     = document.getElementById("sellerConfirmMessage");
+    const okBtn     = document.getElementById("sellerConfirmOkBtn");
+    const cancelBtn = document.getElementById("sellerConfirmCancelBtn");
+    const closeBtn  = document.getElementById("sellerConfirmCloseBtn");
+
+    if (!modal || !okBtn || !cancelBtn) {
+      resolve(window.confirm(message));
+      return;
+    }
+
+    titleEl.textContent = title;
+    subEl.textContent   = subtitle;
+    msgEl.textContent   = message;
+    okBtn.textContent   = confirmText;
+    okBtn.style.background = danger
+      ? "linear-gradient(135deg, #dc2626, #ef4444)"
+      : "";
+    okBtn.style.color = danger ? "#ffffff" : "";
+
+    const cleanup = (result) => {
+      modal.classList.add("hidden");
+      okBtn.onclick = null;
+      cancelBtn.onclick = null;
+      if (closeBtn) closeBtn.onclick = null;
+      modal.onclick = null;
+      resolve(result);
+    };
+
+    okBtn.onclick     = () => cleanup(true);
+    cancelBtn.onclick = () => cleanup(false);
+    if (closeBtn) closeBtn.onclick = () => cleanup(false);
+    modal.onclick     = (e) => { if (e.target === modal) cleanup(false); };
+
+    modal.classList.remove("hidden");
+  });
+}
 
 // ── Auth Guard (Seller role required) ─────────────────────
 function checkSellerAuth() {
@@ -22,7 +92,6 @@ function checkSellerAuth() {
   try {
     const user = JSON.parse(saved);
     if (user.role !== "seller" && !user.email.toLowerCase().endsWith("@admin.com")) {
-      alert("Access denied! This page is for Seller accounts (@admin.com) only.");
       window.location.href = "index.html";
       return null;
     }
@@ -59,10 +128,10 @@ window.saveNewMenu = async function() {
   const price = parseInt(document.getElementById("newPrice").value);
   const stock = parseInt(document.getElementById("newStock").value);
   const emoji = document.getElementById("newEmoji").value || "🍛";
-  const tags  = document.getElementById("newTags").value.split(",").map(t => t.trim());
+  const tags  = document.getElementById("newTags").value.split(",").map(t => t.trim()).filter(Boolean);
 
-  if (!name || isNaN(price) || isNaN(stock)) {
-    alert("Please fill in all fields correctly!");
+  if (!name || isNaN(price) || price < 0 || isNaN(stock) || stock < 0) {
+    showSellerToast("Please fill in all fields correctly!", "warning");
     return;
   }
 
@@ -72,41 +141,93 @@ window.saveNewMenu = async function() {
       createdAt: Date.now()
     });
 
-    alert("Menu item added to Firebase successfully!");
+    showSellerToast("Menu item added successfully!", "success");
     window.toggleModal();
     // clear input
     document.getElementById("newName").value = "";
     document.getElementById("newPrice").value = "";
     document.getElementById("newStock").value = "";
-    loadInventory();
+    document.getElementById("newEmoji").value = "";
+    document.getElementById("newTags").value = "";
   } catch (err) {
-    alert("Failed to add menu item: " + err.message);
+    showSellerToast("Failed to add menu item: " + err.message, "error");
   }
 };
 
-async function loadInventory() {
-  try {
-    const snapshot = await getDocs(collection(db, "products"));
+let inventoryUnsubscribe = null;
+function loadInventory() {
+  if (inventoryUnsubscribe) return;
+  inventoryUnsubscribe = onSnapshot(collection(db, "products"), (snapshot) => {
     menuData = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
     renderInventory();
-  } catch (err) {
+  }, (err) => {
     console.error("Error loading products:", err);
-  }
+    showSellerToast("Failed to sync inventory: " + err.message, "error");
+  });
 }
 
-window.editStock = async function(id) {
-  const item  = menuData.find(m => m.id === id);
-  if (!item) return;
-  const input = prompt("Update stock " + item.name + ":", item.stock);
-  if (input === null) return;
-  const newStock = parseInt(input);
-  if (isNaN(newStock)) return;
+window.closeEditMenuModal = function() {
+  const modal = document.getElementById("editMenuModal");
+  if (modal) modal.classList.add("hidden");
+  const msgEl = document.getElementById("edit-menu-msg");
+  if (msgEl) msgEl.style.display = "none";
+};
 
+function showEditMenuMsg(msg, isError = true) {
+  const el = document.getElementById("edit-menu-msg");
+  if (!el) return;
+  el.textContent = msg;
+  el.style.display = "block";
+  el.style.background = isError ? "rgba(239,68,68,0.12)" : "rgba(34,197,94,0.12)";
+  el.style.border     = isError ? "1px solid rgba(239,68,68,0.35)" : "1px solid rgba(34,197,94,0.35)";
+  el.style.color      = isError ? "#f87171" : "#4ade80";
+}
+
+window.editStock = function(id) {
+  const item = menuData.find(m => m.id === id);
+  if (!item) {
+    showSellerToast("Menu item not found.", "error");
+    return;
+  }
+
+  document.getElementById("editMenuId").value     = item.id;
+  document.getElementById("editName").value       = item.name || "";
+  document.getElementById("editPrice").value      = item.price ?? 0;
+  document.getElementById("editStockInput").value = item.stock ?? 0;
+  document.getElementById("editEmoji").value      = item.emoji || "🍽️";
+  document.getElementById("editTags").value       = Array.isArray(item.tags) ? item.tags.join(", ") : "";
+
+  const msgEl = document.getElementById("edit-menu-msg");
+  if (msgEl) msgEl.style.display = "none";
+
+  document.getElementById("editMenuModal").classList.remove("hidden");
+  document.getElementById("editStockInput")?.focus();
+};
+
+window.saveEditedMenu = async function() {
+  const id    = document.getElementById("editMenuId").value;
+  const name  = document.getElementById("editName").value.trim();
+  const price = parseInt(document.getElementById("editPrice").value, 10);
+  const stock = parseInt(document.getElementById("editStockInput").value, 10);
+  const emoji = document.getElementById("editEmoji").value.trim() || "🍽️";
+  const tags  = document.getElementById("editTags").value.split(",").map(t => t.trim()).filter(Boolean);
+  const btn   = document.getElementById("saveEditMenuBtn");
+
+  if (!id) return;
+  if (!name) { showEditMenuMsg("Please enter an item name."); return; }
+  if (isNaN(price) || price < 0) { showEditMenuMsg("Price must be 0 or greater."); return; }
+  if (isNaN(stock) || stock < 0) { showEditMenuMsg("Stock must be 0 or greater."); return; }
+
+  if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
   try {
-    await updateDoc(doc(db, "products", id), { stock: newStock });
-    loadInventory();
+    await updateDoc(doc(db, "products", id), { name, price, stock, emoji, tags });
+    window.closeEditMenuModal();
+    showSellerToast(`Updated "${name}" (Stock: ${stock})`, "success");
   } catch (err) {
-    alert("Failed to update stock: " + err.message);
+    showEditMenuMsg("Failed to update item: " + err.message);
+    showSellerToast("Failed to update item: " + err.message, "error");
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "Save Changes"; }
   }
 };
 
@@ -114,14 +235,20 @@ window.deleteProduct = async function(id) {
   const item = menuData.find(m => m.id === id);
   if (!item) return;
 
-  const confirmed = confirm(`Delete "${item.name}" from the menu?\n\nThis will permanently remove the product from the database.`);
+  const confirmed = await showSellerConfirm({
+    title: "Delete Menu Item",
+    subtitle: "This action cannot be undone",
+    message: `Delete "${item.name}" from the menu?\n\nThis will permanently remove the product from the database.`,
+    confirmText: "Delete",
+    danger: true
+  });
   if (!confirmed) return;
 
   try {
     await deleteDoc(doc(db, "products", id));
-    loadInventory();
+    showSellerToast(`Deleted "${item.name}"`, "success");
   } catch (err) {
-    alert("Failed to delete product: " + err.message);
+    showSellerToast("Failed to delete product: " + err.message, "error");
   }
 };
 
@@ -320,7 +447,7 @@ function renderActionButtons(order) {
 // ── Receipt / Payment Slip ────────────────────────────
 window.openReceiptModal = function(orderId) {
   const order = window.activeOrders[orderId];
-  if (!order) { alert("Order data not found."); return; }
+  if (!order) { showSellerToast("Order data not found.", "error"); return; }
 
   const modal = document.getElementById("receiptModal");
   if (!modal) return;
@@ -525,8 +652,7 @@ window.printReceipt = function() {
   const printContent = document.getElementById("receipt-printable");
   if (!printContent) return;
 
-  const printWindow = window.open("", "_blank", "width=420,height=700");
-  printWindow.document.write(`
+  const receiptDocHtml = `
     <!DOCTYPE html>
     <html lang="id">
     <head>
@@ -548,24 +674,19 @@ window.printReceipt = function() {
           padding: 18px 16px;
           background: #fff;
         }
-        /* Store Header */
         .receipt-store-header { text-align: center; margin-bottom: 10px; }
         .receipt-logo-text { font-size: 20px; font-weight: 900; letter-spacing: -0.5px; margin-bottom: 2px; }
         .receipt-store-tagline { font-size: 10px; color: #555; margin-bottom: 2px; }
         .receipt-store-contact { font-size: 9px; color: #888; }
-        /* Title */
         .receipt-title-block { text-align: center; margin: 8px 0; }
         .receipt-title-label { font-size: 11px; font-weight: 900; letter-spacing: 2px; display: block; }
         .receipt-order-id { font-size: 18px; font-weight: 900; letter-spacing: 1px; margin-top: 2px; }
-        /* Dividers */
         .receipt-divider-dashed { border: none; border-top: 1px dashed #bbb; margin: 8px 0; }
-        /* Info table */
         .receipt-info-table { width: 100%; border-collapse: collapse; font-size: 11px; margin: 4px 0; }
         .receipt-info-label { color: #555; padding: 2px 0; vertical-align: top; white-space: nowrap; width: 95px; }
         .receipt-info-colon { padding: 2px 4px; vertical-align: top; }
         .receipt-info-value { color: #111; padding: 2px 0; vertical-align: top; word-break: break-word; }
         .receipt-notes-val { font-style: italic; color: #555; }
-        /* Items */
         .receipt-items-title { font-weight: 900; font-size: 10px; letter-spacing: 1.5px; text-align: center; margin: 6px 0 4px; }
         .receipt-items-table { width: 100%; border-collapse: collapse; font-size: 11px; }
         .receipt-items-thead th { border-bottom: 1px solid #ccc; padding: 3px 0; font-weight: 900; font-size: 10px; text-align: left; }
@@ -574,16 +695,13 @@ window.printReceipt = function() {
         .receipt-th-price { width: 22%; text-align: right; }
         .receipt-th-subtotal { width: 24%; text-align: right; }
         .receipt-item-row td { padding: 3px 0; vertical-align: top; }
-        .receipt-td-name { }
         .receipt-td-qty { text-align: center; }
         .receipt-td-price { text-align: right; white-space: nowrap; }
         .receipt-td-subtotal { text-align: right; white-space: nowrap; font-weight: 700; }
-        /* Totals */
         .receipt-totals-table { width: 100%; border-collapse: collapse; font-size: 11px; margin: 4px 0; }
         .receipt-totals-table tr td { padding: 2px 0; }
         .receipt-total-label { color: #555; }
         .receipt-total-value { text-align: right; }
-        /* Grand total */
         .receipt-grand-total-row {
           display: flex; justify-content: space-between; align-items: center;
           border-top: 2px solid #111; border-bottom: 2px solid #111;
@@ -592,7 +710,6 @@ window.printReceipt = function() {
         .receipt-payment-row {
           display: flex; justify-content: space-between; font-size: 11px; color: #555; margin-top: 4px;
         }
-        /* Footer */
         .receipt-footer { text-align: center; margin-top: 10px; }
         .receipt-footer-emoji { font-size: 18px; }
         .receipt-footer-thanks { font-weight: 900; font-size: 12px; margin-top: 4px; }
@@ -613,12 +730,30 @@ window.printReceipt = function() {
       ${printContent.outerHTML}
     </body>
     </html>
-  `);
-  printWindow.document.close();
-  printWindow.focus();
+  `;
+
+  const printWindow = window.open("", "_blank", "width=420,height=700");
+  if (printWindow) {
+    printWindow.document.write(receiptDocHtml);
+    printWindow.document.close();
+    printWindow.focus();
+    setTimeout(() => { printWindow.print(); }, 400);
+    return;
+  }
+
+  // Fallback via hidden iframe if popups are blocked (e.g. OWASP ZAP / HUD)
+  const oldFrame = document.getElementById("receipt-print-iframe");
+  if (oldFrame) oldFrame.remove();
+  const iframe = document.createElement("iframe");
+  iframe.id = "receipt-print-iframe";
+  iframe.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
+  document.body.appendChild(iframe);
+  iframe.contentDocument.open();
+  iframe.contentDocument.write(receiptDocHtml);
+  iframe.contentDocument.close();
   setTimeout(() => {
-    printWindow.print();
-    // printWindow.close(); // uncomment jika ingin auto close setelah print
+    iframe.contentWindow.focus();
+    iframe.contentWindow.print();
   }, 400);
 };
 
@@ -663,7 +798,13 @@ window.clearOrdersSearch = function() {
 };
 
 window.rejectOrder = async function(orderId) {
-  const confirmed = confirm("Are you sure you want to reject/cancel this order? The customer will see the rejected status.");
+  const confirmed = await showSellerConfirm({
+    title: "Reject Order",
+    subtitle: "Customer will see the rejected status",
+    message: "Are you sure you want to reject/cancel this order?",
+    confirmText: "Reject Order",
+    danger: true
+  });
   if (!confirmed) return;
   await window.updateOrderStatus(orderId, "Rejected");
 };
@@ -968,7 +1109,7 @@ window.updateOrderStatus = async function(orderId, status) {
     }
   } catch (e) {
     console.error("Error updating status:", e);
-    alert("Failed to update status: " + e.message);
+    showSellerToast("Failed to update status: " + e.message, "error");
   }
 };
 
