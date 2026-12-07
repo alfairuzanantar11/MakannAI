@@ -134,6 +134,7 @@ window.updateCartQty = function(id, delta) {
     saveCartToStorage();
     updateCartBadge();
     renderCartDrawer();
+    if (window.logActivity) window.logActivity("update_cart_qty", { itemId: id, itemName: item.name, quantity: newQty });
 };
 
 // Remove by product ID
@@ -145,6 +146,7 @@ window.removeFromCart = function(id) {
     updateCartBadge();
     renderCartDrawer();
     showCartToast(`${removed.name} removed from cart`, "info");
+    if (window.logActivity) window.logActivity("remove_from_cart", { itemId: id, itemName: removed.name });
 };
 
 function showBuyerConfirm(title, message, confirmLabel = "Confirm") {
@@ -254,6 +256,7 @@ window.viewCart = function() {
     drawer.classList.remove("hidden");
     drawer.classList.add("cart-drawer-open");
     document.body.style.overflow = "hidden";
+    if (window.logActivity) window.logActivity("view_cart", { itemCount: cart.reduce((s, i) => s + i.quantity, 0) });
 };
 
 window.closeCartDrawer = function() {
@@ -1050,6 +1053,7 @@ window.filterCatalogCards = function(catalogId, filterKey) {
             btn.classList.toggle("active", btn.dataset.filter === filterKey);
         });
     }
+    if (window.logActivity) window.logActivity("filter_menu", { category: entry.category, filter: filterKey, resultCount: filtered.length });
 };
 
 function displayFoodCards(items, options = {}) {
@@ -1057,6 +1061,7 @@ function displayFoodCards(items, options = {}) {
     const catalogId = "cat-" + Date.now() + "-" + Math.floor(Math.random() * 1000);
     const category = options.category || "all";
     const title = options.title || "Menu Catalog";
+    if (window.logActivity) window.logActivity("view_menu", { category, itemCount: (items || []).length });
 
     window._catalogCache[catalogId] = { items, category };
 
@@ -1178,6 +1183,7 @@ function showMap() {
 async function showHistory() {
     const { collection, query, getDocs, orderBy, limit } = await import("https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js");
     appendMessage("🔎 Fetching your recent order history...");
+    if (window.logActivity) window.logActivity("view_history", {});
 
     try {
         const q = query(collection(db, "orders"), orderBy("timestamp", "desc"), limit(5));
@@ -1276,6 +1282,7 @@ window.trackLatestOrderInChat = async function(forcedOrderId) {
         }
 
         const orderId = forcedOrderId || mine[0].id;
+        if (window.logActivity) window.logActivity("track_order", { orderId });
         const containerId = "tracker-live-" + orderId + "-" + Date.now();
 
         // Picker when there is more than one order

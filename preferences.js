@@ -292,11 +292,40 @@
     };
     window.t = t;
 
-    // Sends a clean JSON activity request to /api/activity?action=<name>
-    // so every user/seller action is clearly visible in OWASP ZAP History.
-    window.logActivity = function (action, details) {
+    const ACTION_METHODS = {
+        // GET — Read / View / Track / Filter actions
+        view_menu: "GET",
+        filter_menu: "GET",
+        view_cart: "GET",
+        view_history: "GET",
+        track_order: "GET",
+        view_receipt: "GET",
+        view_inbox: "GET",
+        open_chat: "GET",
+        open_tracker: "GET",
+        load_inventory: "GET",
+        load_orders: "GET",
+        load_seller_accounts: "GET",
+
+        // PUT — Update / Edit actions
+        edit_menu: "PUT",
+        update_cart_qty: "PUT",
+        update_order_status: "PUT",
+        update_driver_location: "PUT",
+
+        // DELETE — Delete / Remove / Clear actions
+        delete_menu: "DELETE",
+        remove_from_cart: "DELETE",
+        clear_cart: "DELETE"
+    };
+
+    // Sends a clean HTTP request (GET/POST/PUT/DELETE) to /api/activity?action=<name>
+    // so every user/seller action is clearly distinguishable in OWASP ZAP History.
+    window.logActivity = function (action, details, explicitMethod) {
         try {
             if (!window.location || window.location.protocol === "file:") return Promise.resolve();
+            const method = (explicitMethod || ACTION_METHODS[action] || "POST").toUpperCase();
+
             let actor = null;
             try {
                 const raw = localStorage.getItem("makan_user");
@@ -310,8 +339,26 @@
             delete safeDetails.password;
             delete safeDetails.confirmPassword;
 
-            return fetch("/api/activity?action=" + encodeURIComponent(action), {
-                method: "POST",
+            const params = new URLSearchParams({ action });
+
+            if (method === "GET") {
+                params.set("page", window.location.pathname);
+                if (actor && actor.email) params.set("actorEmail", actor.email);
+                if (actor && actor.role) params.set("actorRole", actor.role);
+                Object.keys(safeDetails).forEach((k) => {
+                    const v = safeDetails[k];
+                    if (v !== undefined && v !== null && v !== "") {
+                        params.set(k, typeof v === "object" ? JSON.stringify(v) : String(v));
+                    }
+                });
+                return fetch("/api/activity?" + params.toString(), {
+                    method: "GET",
+                    keepalive: true
+                }).catch(() => {});
+            }
+
+            return fetch("/api/activity?" + params.toString(), {
+                method,
                 headers: { "Content-Type": "application/json" },
                 keepalive: true,
                 body: JSON.stringify({

@@ -860,6 +860,7 @@ window.loadSellerAccounts = async function() {
     try {
         const q = query(collection(db, 'users'), where('role', '==', 'seller'));
         const snap = await getDocs(q);
+        if (window.logActivity) window.logActivity('load_seller_accounts', { count: snap.size });
 
         if (snap.empty) {
             tbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-gray-500 text-sm">No seller accounts found in Firestore.</td></tr>';

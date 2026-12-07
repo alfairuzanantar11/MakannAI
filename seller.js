@@ -157,11 +157,16 @@ window.saveNewMenu = async function() {
 };
 
 let inventoryUnsubscribe = null;
+let loggedInitialInventory = false;
 function loadInventory() {
   if (inventoryUnsubscribe) return;
   inventoryUnsubscribe = onSnapshot(collection(db, "products"), (snapshot) => {
     menuData = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
     renderInventory();
+    if (!loggedInitialInventory) {
+      loggedInitialInventory = true;
+      if (window.logActivity) window.logActivity("load_inventory", { itemCount: menuData.length });
+    }
   }, (err) => {
     console.error("Error loading products:", err);
     showSellerToast("Failed to sync inventory: " + err.message, "error");
@@ -1074,6 +1079,7 @@ function renderCustomerOrders() {
   }).join('');
 }
 
+let loggedInitialOrders = false;
 function loadOrders() {
   onSnapshot(collection(db, "orders"), (snap) => {
     const orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -1081,6 +1087,11 @@ function loadOrders() {
 
     orders.sort((a, b) => (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0));
     window.allIncomingOrders = orders;
+
+    if (!loggedInitialOrders) {
+      loggedInitialOrders = true;
+      if (window.logActivity) window.logActivity("load_orders", { orderCount: orders.length });
+    }
 
     // Render grouped customer UI
     renderCustomerOrders();
@@ -1148,6 +1159,7 @@ window.openChatModal = function(orderId) {
   window.currentChatOrderId = orderId;
   window.currentChatKey = key;
   markChatRead(key);
+  if (window.logActivity) window.logActivity("open_chat", { orderId, buyerKey: key });
 
   if (window.activeChatUnsubscribe) window.activeChatUnsubscribe();
   window.activeChatUnsubscribe = onSnapshot(doc(db, "chats", key), (snap) => {
@@ -1187,6 +1199,7 @@ window.currentMapOrderId = null;
 window.openTrackerModal = function(orderId) {
   document.getElementById("trackerModal").classList.remove("hidden");
   window.currentMapOrderId = orderId;
+  if (window.logActivity) window.logActivity("open_tracker", { orderId });
 
   const order = window.activeOrders[orderId];
   if (!driverMap) {
@@ -1366,6 +1379,7 @@ window.openChatInbox = function() {
   panel.classList.remove("hidden");
   setTimeout(() => { inner.style.transform = "translateX(0)"; }, 10);
   renderInboxConvoList(inboxChatsCache);
+  if (window.logActivity) window.logActivity("view_inbox", { threadCount: inboxChatsCache.length });
 };
 
 window.closeChatInbox = function() {

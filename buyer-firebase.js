@@ -73,6 +73,7 @@ window.openBuyerChat = function() {
   if (label) label.textContent = user.name || user.email || "";
   window._currentBuyerChatKey = key;
   hideBuyerChatBadge();
+  if (window.logActivity) window.logActivity("open_chat", { chatKey: key });
 
   if (buyerChatUnsubscribe) buyerChatUnsubscribe();
   buyerChatUnsubscribe = onSnapshot(doc(db, "chats", key), (snap) => {
