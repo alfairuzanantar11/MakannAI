@@ -6,7 +6,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://images.unsplash.com https://upload.wikimedia.org https://api.qrserver.com https://server.arcgisonline.com; connect-src 'self' https://nominatim.openstreetmap.org https://firestore.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://images.unsplash.com https://upload.wikimedia.org https://api.qrserver.com https://server.arcgisonline.com https://*.tile.openstreetmap.org; connect-src 'self' https://nominatim.openstreetmap.org https://firestore.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
         },
         {
           "key": "Access-Control-Allow-Origin",

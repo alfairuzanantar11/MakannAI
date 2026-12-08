@@ -3,7 +3,7 @@ const { listCollection, getDocument, setDocument, updateDocument } = require("./
 const { getSession, readJsonBody } = require("./_auth");
 
 function keyForEmail(email) {
-  return String(email || "").toLowerCase().trim().replace(/\//g, "_");
+  return String(email || "").toLowerCase().trim().replace(/[^a-z0-9@._-]/g, "_");
 }
 
 module.exports = async function handler(req, res) {
@@ -16,9 +16,13 @@ module.exports = async function handler(req, res) {
 
   try {
     const myKey = keyForEmail(session.email || session.id || session.name);
+    if (!myKey) {
+      res.status(400).json({ ok: false, error: "Invalid user session identifier" });
+      return;
+    }
 
     if (method === "GET") {
-      const requestedKey = String((req.query && req.query.key) || "").trim();
+      const requestedKey = keyForEmail((req.query && req.query.key) || "");
       if (requestedKey) {
         if (session.role !== "seller" && requestedKey !== myKey) {
           res.status(403).json({ ok: false, error: "Forbidden" });
@@ -40,22 +44,43 @@ module.exports = async function handler(req, res) {
       return;
     }
 
-    const body = readJsonBody(req);
+    if (method !== "POST" && method !== "PUT") {
+      res.status(405).json({ ok: false, error: "Method Not Allowed" });
+      return;
+    }
+
+    let body;
+    try {
+      body = readJsonBody(req);
+    } catch {
+      res.status(400).json({ ok: false, error: "Malformed JSON request body" });
+      return;
+    }
+
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      res.status(400).json({ ok: false, error: "Request body must be a valid JSON object" });
+      return;
+    }
 
     if (method === "POST") {
-      const text = String(body.text || "").trim();
-      if (!text) {
-        res.status(400).json({ ok: false, error: "Message cannot be empty" });
+      if (typeof body.text !== "string") {
+        res.status(400).json({ ok: false, error: "Message text must be a string" });
+        return;
+      }
+
+      const text = body.text.trim();
+      if (!text || text.length > 2000) {
+        res.status(400).json({ ok: false, error: "Message must be between 1 and 2000 characters" });
         return;
       }
 
       const isSeller = session.role === "seller";
       const targetKey = isSeller
-        ? String((req.query && req.query.key) || body.key || "").trim()
+        ? keyForEmail((req.query && req.query.key) || body.key || "")
         : myKey;
 
       if (!targetKey) {
-        res.status(400).json({ ok: false, error: "Chat key is required" });
+        res.status(400).json({ ok: false, error: "Valid chat key is required" });
         return;
       }
 
@@ -70,11 +95,11 @@ module.exports = async function handler(req, res) {
         messages: msgs
       };
       if (!isSeller) {
-        payload.buyerName = session.name || session.email.split("@")[0] || "Buyer";
-        payload.buyerEmail = session.email;
+        payload.buyerName = session.name || (session.email ? session.email.split("@")[0] : "Buyer");
+        payload.buyerEmail = session.email || "";
       } else {
-        if (body.buyerName) payload.buyerName = String(body.buyerName);
-        if (body.buyerEmail) payload.buyerEmail = String(body.buyerEmail);
+        if (typeof body.buyerName === "string") payload.buyerName = body.buyerName.trim();
+        if (typeof body.buyerEmail === "string") payload.buyerEmail = body.buyerEmail.trim();
       }
 
       const updated = await setDocument("chats", targetKey, payload, true);
@@ -89,7 +114,7 @@ module.exports = async function handler(req, res) {
       }
 
       const now = Date.now();
-      if (body.markAllRead) {
+      if (body.markAllRead === true) {
         const chats = await listCollection("chats");
         await Promise.all(
           chats.map(c => updateDocument("chats", c.id, { sellerReadAt: now }))
@@ -98,18 +123,17 @@ module.exports = async function handler(req, res) {
         return;
       }
 
-      const key = String((req.query && req.query.key) || body.key || "").trim();
+      const key = keyForEmail((req.query && req.query.key) || body.key || "");
       if (!key) {
-        res.status(400).json({ ok: false, error: "Chat key is required" });
+        res.status(400).json({ ok: false, error: "Valid chat key is required" });
         return;
       }
       await setDocument("chats", key, { sellerReadAt: now }, true);
       res.status(200).json({ ok: true, sellerReadAt: now });
       return;
     }
-
-    res.status(405).json({ ok: false, error: "Method Not Allowed" });
   } catch (err) {
-    res.status(500).json({ ok: false, error: err.message || "Chats API error" });
+    console.error("[/api/chats] Internal error:", err);
+    res.status(400).json({ ok: false, error: "Invalid chat request" });
   }
 };
